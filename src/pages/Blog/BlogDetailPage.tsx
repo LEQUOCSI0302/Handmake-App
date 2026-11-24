@@ -143,7 +143,7 @@ function BlogDetail({ id }: { id?: string }) {
                         >
                             <path fillRule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
                         </svg>
-                        Trở về
+                        Tất cả bài viết
                     </Link>
                 </div>
 
@@ -162,30 +162,35 @@ function BlogDetail({ id }: { id?: string }) {
                 {!dangTai && !loi && baiViet && (
                     <>
                         <article className="blog-detail-article">
-                            <header className="blog-detail-header">
-                                <div className="blog-detail-meta">
-                                    <span className="blog-detail-author">{baiViet.author}</span>
-                                    <span className="meta-divider">|</span>
-                                    <time dateTime={baiViet.date}>
-                                        {new Date(baiViet.date).toLocaleDateString("vi-VN", {
-                                            day: "2-digit",
-                                            month: "long",
-                                            year: "numeric"
-                                        })}
-                                    </time>
+                            <div className="blog-detail-hero">
+                                <header className="blog-detail-header">
+                                    <div className="blog-detail-meta">
+                                        <span className="blog-detail-author">{baiViet.author}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <time dateTime={baiViet.date}>
+                                            {new Date(baiViet.date).toLocaleDateString("vi-VN", {
+                                                day: "2-digit",
+                                                month: "long",
+                                                year: "numeric"
+                                            })}
+                                        </time>
+                                    </div>
+
+                                    <h1 className="blog-detail-title">
+                                        {baiViet.title}
+                                    </h1>
+                                    <p className="blog-detail-excerpt">{baiViet.excerpt}</p>
+                                    <a className="blog-comment-link" href="#binh-luan">Đến phần bình luận <span aria-hidden="true">↓</span></a>
+                                </header>
+
+                                <div className="blog-detail-image">
+                                    <img
+                                        src={baiViet.image}
+                                        alt={baiViet.title}
+                                        fetchPriority="high"
+                                    />
                                 </div>
 
-                                <h1 className="blog-detail-title">
-                                    {baiViet.title}
-                                </h1>
-                            </header>
-
-                            <div className="blog-detail-image">
-                                <img
-                                    src={baiViet.image}
-                                    alt={baiViet.title}
-                                    loading="lazy"
-                                />
                             </div>
 
                             <div className="blog-detail-content">
@@ -195,21 +200,23 @@ function BlogDetail({ id }: { id?: string }) {
                             </div>
                         </article>
 
-                        <section className="blog-comments-section">
-                            <h3 className="comments-title">Bình luận ({danhSachBinhLuan.length})</h3>
+                        <section className="blog-comments-section" id="binh-luan" aria-labelledby="comments-heading" tabIndex={-1}>
+                            <h2 id="comments-heading" className="comments-title">Bình luận <span>({danhSachBinhLuan.length})</span></h2>
 
                             {loiTaiBinhLuan && <p role="alert">Không tải được danh sách bình luận. Vui lòng tải lại trang.</p>}
                             {thongBao && <p role="status">{thongBao}</p>}
                             {loiBinhLuan && <p role="alert">{loiBinhLuan}</p>}
                             <form className="comment-form" onSubmit={xuLyGuiBinhLuan}>
-                                <input
+                                <label htmlFor="comment-name">Tên hiển thị <span>(tùy chọn)</span></label>
+                                <input id="comment-name"
                                     type="text"
                                     className="comment-name-input"
-                                    placeholder="Tên của bạn (để trống nếu là Khách)"
+                                    placeholder="Khách"
                                     value={tenNguoiBinhLuan}
                                     onChange={(e) => setTenNguoiBinhLuan(e.target.value)}
                                 />
-                                <textarea
+                                <label htmlFor="comment-text">Nội dung bình luận</label>
+                                <textarea id="comment-text"
                                     disabled={dangGui}
                                     className="comment-input"
                                     placeholder="Chia sẻ suy nghĩ của bạn về bài viết..."
@@ -261,6 +268,7 @@ function BlogDetail({ id }: { id?: string }) {
                                                         <textarea
                                                             disabled={dangGui}
                                                             className="comment-input reply-input"
+                                                            aria-label={`Trả lời ${bl.ten}`}
                                                             placeholder={`Trả lời ${bl.ten}...`}
                                                             value={noiDungTraLoi}
                                                             onChange={(e) => setNoiDungTraLoi(e.target.value)}
