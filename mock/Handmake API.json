@@ -162,6 +162,37 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "638a2f8d-0d9b-41cc-b6b5-3088a13d5040",
+      "type": "crud",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "comments",
+      "responses": [
+        {
+          "uuid": "028349c3-2656-4b7b-a9bb-078a6b737484",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "a340c316-5b44-486e-800f-943e3495c6be",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -184,6 +215,10 @@
     {
       "type": "route",
       "uuid": "1d0c13e2-65ce-42eb-8cbf-7fab005d8be1"
+    },
+    {
+      "type": "route",
+      "uuid": "638a2f8d-0d9b-41cc-b6b5-3088a13d5040"
     }
   ],
   "proxyMode": false,
@@ -229,6 +264,14 @@
       "value": ""
     }
   ],
-  "data": [],
+  "data": [
+    {
+      "uuid": "a340c316-5b44-486e-800f-943e3495c6be",
+      "id": "a340c316-5b44-486e-800f-943e3495c6be",
+      "name": "comments",
+      "documentation": "",
+      "value": "[\n  {\n    \"id\": \"1\",\n    \"postId\": \"1\",\n    \"ten\": \"Trần Anh\",\n    \"ngay\": \"2026-11-21T10:00:00Z\",\n    \"noiDung\": \"Bài viết rất chi tiết và hữu ích, mình đọc một mạch là hiểu ngay!\",\n    \"traLoi\": [\n      {\n        \"id\": \"1-1\",\n        \"ten\": \"Tác giả\",\n        \"ngay\": \"2026-11-21T14:30:00Z\",\n        \"noiDung\": \"Cảm ơn bạn đã theo dõi nhé!\"\n      },\n      {\n        \"id\": \"1-2\",\n        \"ten\": \"Minh Quân\",\n        \"ngay\": \"2026-11-21T16:15:00Z\",\n        \"noiDung\": \"Đồng ý, phần giải thích rất dễ tiếp thu cho người mới.\"\n      }\n    ]\n  },\n  {\n    \"id\": \"2\",\n    \"postId\": \"1\",\n    \"ten\": \"Nguyễn Thảo Vy\",\n    \"ngay\": \"2026-11-22T08:45:00Z\",\n    \"noiDung\": \"Cho mình hỏi phần ví dụ thứ 2 có áp dụng được cho dự án lớn không ạ?\",\n    \"traLoi\": [\n      {\n        \"id\": \"2-1\",\n        \"ten\": \"Tác giả\",\n        \"ngay\": \"2026-11-22T09:20:00Z\",\n        \"noiDung\": \"Áp dụng tốt nha bạn, nhưng nên tách nhỏ component ra để dễ bảo trì hơn.\"\n      }\n    ]\n  },\n  {\n    \"id\": \"3\",\n    \"postId\": \"1\",\n    \"ten\": \"Hoàng Nam\",\n    \"ngay\": \"2026-11-23T19:10:00Z\",\n    \"noiDung\": \"Lưu lại để cuối tuần ngồi thực hành thử. Cảm ơn admin nhiều!\",\n    \"traLoi\": []\n  },\n  {\n    \"id\": \"4\",\n    \"postId\": \"2\",\n    \"ten\": \"Lê Quốc Bảo\",\n    \"ngay\": \"2026-11-20T11:30:00Z\",\n    \"noiDung\": \"Góc nhìn này khá mới, trước giờ mình toàn làm theo cách cũ nên hơi mất thời gian.\",\n    \"traLoi\": [\n      {\n        \"id\": \"4-1\",\n        \"ten\": \"Phạm Thu Hà\",\n        \"ngay\": \"2026-11-20T13:05:00Z\",\n        \"noiDung\": \"Mình cũng vậy, đổi sang cách này thấy gọn hơn hẳn.\"\n      }\n    ]\n  },\n  {\n    \"id\": \"5\",\n    \"postId\": \"2\",\n    \"ten\": \"Đặng Minh Khôi\",\n    \"ngay\": \"2026-11-24T07:50:00Z\",\n    \"noiDung\": \"Mong tác giả sớm ra thêm phần 2 phân tích sâu hơn về chủ đề này.\",\n    \"traLoi\": []\n  },\n  {\n    \"id\": \"6\",\n    \"postId\": \"3\",\n    \"ten\": \"Vũ Ngọc Lan\",\n    \"ngay\": \"2026-11-19T15:40:00Z\",\n    \"noiDung\": \"Ảnh minh họa đẹp và bố cục trình bày rất thoáng, đọc không bị mỏi mắt.\",\n    \"traLoi\": [\n      {\n        \"id\": \"6-1\",\n        \"ten\": \"Tác giả\",\n        \"ngay\": \"2026-11-19T18:00:00Z\",\n        \"noiDung\": \"Cảm ơn lời khen của bạn nhiều lắm!\"\n      }\n    ]\n  },\n  {\n    \"id\": \"7\",\n    \"postId\": \"3\",\n    \"ten\": \"Bùi Tiến Dũng\",\n    \"ngay\": \"2026-11-25T21:12:00Z\",\n    \"noiDung\": \"Mình làm theo từng bước trong bài và đã chạy thành công ngay lần đầu.\",\n    \"traLoi\": []\n  },\n  {\n    \"id\": \"8\",\n    \"postId\": \"4\",\n    \"ten\": \"Đỗ Khánh Linh\",\n    \"ngay\": \"2026-11-26T10:05:00Z\",\n    \"noiDung\": \"Bài viết đúng cái mình đang tìm cả buổi sáng nay, cứu tinh thực sự!\",\n    \"traLoi\": [\n      {\n        \"id\": \"8-1\",\n        \"ten\": \"Trần Anh\",\n        \"ngay\": \"2026-11-26T11:00:00Z\",\n        \"noiDung\": \"Haha mình cũng vừa fix xong lỗi nhờ đọc bài này.\"\n      }\n    ]\n  },\n  {\n    \"id\": \"9\",\n    \"postId\": \"5\",\n    \"ten\": \"Phan Hải Đăng\",\n    \"ngay\": \"2026-11-27T14:25:00Z\",\n    \"noiDung\": \"Có thể chia sẻ thêm nguồn tài liệu tham khảo ở cuối bài được không bạn?\",\n    \"traLoi\": [\n      {\n        \"id\": \"9-1\",\n        \"ten\": \"Tác giả\",\n        \"ngay\": \"2026-11-27T15:10:00Z\",\n        \"noiDung\": \"Mình sẽ cập nhật thêm mục tài liệu tham khảo vào tối nay nhé.\"\n      }\n    ]\n  },\n  {\n    \"id\": \"10\",\n    \"postId\": \"5\",\n    \"ten\": \"Ngô Thanh Tâm\",\n    \"ngay\": \"2026-11-28T09:00:00Z\",\n    \"noiDung\": \"Nội dung chất lượng, ngắn gọn và đi thẳng vào trọng tâm.\",\n    \"traLoi\": []\n  }\n]"
+    }
+  ],
   "callbacks": []
 }
