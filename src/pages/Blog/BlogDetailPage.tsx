@@ -19,6 +19,7 @@ export default function BlogDetailPage() {
 
 function BlogDetail({ id }: { id?: string }) {
     const [dangGui, setDangGui] = useState(false);
+    const [thongBao, setThongBao] = useState("");
     const [loiBinhLuan, setLoiBinhLuan] = useState("");
     const [loiTaiBinhLuan, setLoiTaiBinhLuan] = useState(false);
     const [baiViet, setBaiViet] = useState<Post | null>(null);
@@ -79,6 +80,7 @@ function BlogDetail({ id }: { id?: string }) {
         if (dangGui || !id || !binhLuanMoi.trim()) return;
         setDangGui(true);
         setLoiBinhLuan("");
+        setThongBao("");
 
         try {
             const blMoi = await createComment({
@@ -91,8 +93,9 @@ function BlogDetail({ id }: { id?: string }) {
 
             setDanhSachBinhLuan((prev) => [blMoi, ...prev]);
             setBinhLuanMoi("");
-        } catch {
-            setLoiBinhLuan("Gửi thất bại.");
+            setThongBao("Đã gửi bình luận.");
+        } catch (error) {
+            setLoiBinhLuan(error instanceof Error ? error.message : "Gửi thất bại. Vui lòng thử lại.");
         } finally {
             setDangGui(false);
         }
@@ -103,6 +106,7 @@ function BlogDetail({ id }: { id?: string }) {
         if (dangGui || !noiDungTraLoi.trim()) return;
         setDangGui(true);
         setLoiBinhLuan("");
+        setThongBao("");
 
         const tlMoi: Omit<TraLoi, "id"> = {
             ten: tenNguoiBinhLuan.trim() || "Khách",
@@ -117,8 +121,9 @@ function BlogDetail({ id }: { id?: string }) {
             );
             setIdDangTraLoi(null);
             setNoiDungTraLoi("");
-        } catch {
-            setLoiBinhLuan("Gửi thất bại.");
+            setThongBao("Đã gửi trả lời.");
+        } catch (error) {
+            setLoiBinhLuan(error instanceof Error ? error.message : "Gửi thất bại. Vui lòng thử lại.");
         } finally {
             setDangGui(false);
         }
@@ -193,7 +198,8 @@ function BlogDetail({ id }: { id?: string }) {
                         <section className="blog-comments-section">
                             <h3 className="comments-title">Bình luận ({danhSachBinhLuan.length})</h3>
 
-                            {loiTaiBinhLuan && <p role="alert">Không tải được danh sách bình luận. Vui lòng kiểm tra Mockoon và tải lại trang.</p>}
+                            {loiTaiBinhLuan && <p role="alert">Không tải được danh sách bình luận. Vui lòng tải lại trang.</p>}
+                            {thongBao && <p role="status">{thongBao}</p>}
                             {loiBinhLuan && <p role="alert">{loiBinhLuan}</p>}
                             <form className="comment-form" onSubmit={xuLyGuiBinhLuan}>
                                 <input

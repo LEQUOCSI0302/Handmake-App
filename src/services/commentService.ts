@@ -14,7 +14,7 @@ export interface BinhLuan {
     traLoi: TraLoi[];
 }
 
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/comments`;
+const API_URL = `${import.meta.env.VITE_BLOG_API_BASE_URL ?? "/api"}/comments`;
 
 type CommentRow = BinhLuan & { parentId?: string };
 
@@ -42,9 +42,12 @@ async function saveComment(row: Omit<CommentRow, "id">): Promise<CommentRow> {
     const response = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...row, id: crypto.randomUUID() })
+        body: JSON.stringify(row)
     });
-    if (!response.ok) throw new Error("Không gửi được bình luận.");
+    if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.message || `Không gửi được bình luận (HTTP ${response.status}).`);
+    }
     return response.json();
 }
 
