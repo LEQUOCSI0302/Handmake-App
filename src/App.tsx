@@ -13,7 +13,7 @@ import BlogPage from "./pages/Blog/BlogPage.tsx";
 import ProductDetailPage from "./pages/product/ProductDetailPage.tsx";
 import BlogDetailPage from "./pages/Blog/BlogDetailPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage";
-
+import CartPage from "./pages/cart/CartPage.tsx";
 function App() {
     return (
         <div className="app">
@@ -27,6 +27,7 @@ function App() {
                 <Route path="/san-pham/:id" element={<ProductDetailPage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
                 <Route path="/chinh-sach" element={<PolicyPage />} />
+                <Route path="/gio-hang" element={<CartPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:id" element={<BlogDetailPage/>} />
                 <Route path="/chinh-sach/:policyId" element={<PolicyPage/>} />
