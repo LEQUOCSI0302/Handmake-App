@@ -1,6 +1,7 @@
 import "./App.css";
 import { Routes, Route } from "react-router-dom";
 
+import CheckoutPage from "./pages/checkout/CheckoutPage";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import AboutPage from "./pages/AboutPage";
@@ -26,6 +27,7 @@ function App() {
                 <Route path="/san-pham/:id" element={<ProductDetailPage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
                 <Route path="/chinh-sach" element={<PolicyPage />} />
+                <Route path="/thanh-toan" element={<CheckoutPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:id" element={<BlogDetailPage/>} />
                 <Route path="/chinh-sach/:policyId" element={<PolicyPage/>} />
