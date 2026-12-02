@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./CheckoutPage.css";
 
 const sampleItems = [
@@ -10,6 +11,7 @@ function money(amount: number) {
 }
 
 export default function CheckoutPage() {
+    const [payment, setPayment] = useState<"cash" | "transfer">("cash");
     const total = sampleItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     return (
@@ -47,12 +49,45 @@ export default function CheckoutPage() {
                         <fieldset>
                             <legend>Phương thức thanh toán</legend>
                             <label className="checkout-choice">
-                                <input type="radio" name="payment" defaultChecked /> Tiền mặt khi nhận hàng
+                                <input type="radio" name="payment" value="cash" checked={payment === "cash"}
+                                    onChange={() => setPayment("cash")} />
+                                Tiền mặt khi nhận hàng
                             </label>
                             <label className="checkout-choice">
-                                <input type="radio" name="payment" /> Chuyển khoản ngân hàng
+                                <input type="radio" name="payment" value="transfer" checked={payment === "transfer"}
+                                    onChange={() => setPayment("transfer")} />
+                                Chuyển khoản ngân hàng
                             </label>
                         </fieldset>
+                        {payment === "transfer" && (
+                            <fieldset className="checkout-card">
+                                <legend>Thông tin thẻ mẫu</legend>
+                                <div className="checkout-fields">
+                                    <label className="checkout-field">
+                                        Tên ngân hàng
+                                        <input type="text" autoComplete="off" placeholder="Tên ngân hàng phát hành thẻ" />
+                                    </label>
+                                    <label className="checkout-field">
+                                        Tên chủ thẻ
+                                        <input type="text" autoComplete="off" placeholder="NGUYEN VAN A" />
+                                    </label>
+                                    <label className="checkout-field checkout-half">
+                                        Số thẻ
+                                        <input type="text" inputMode="numeric" autoComplete="off" maxLength={23}
+                                            placeholder="0000 0000 0000 0000" />
+                                    </label>
+                                    <label className="checkout-field checkout-half">
+                                        Ngày hết hạn
+                                        <input type="text" autoComplete="off" maxLength={5} placeholder="MM/YY" />
+                                    </label>
+                                    <label className="checkout-field">
+                                        Mã số thuế (tùy chọn)
+                                        <input type="text" name="taxCode" autoComplete="off"
+                                            placeholder="Nhập mã số thuế" />
+                                    </label>
+                                </div>
+                            </fieldset>
+                        )}
                     </section>
 
                     <section className="checkout-panel checkout-summary">

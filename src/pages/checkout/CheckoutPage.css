@@ -53,3 +53,13 @@
     .checkout-summary li { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; }
     .checkout-summary img { width: 48px; height: 48px; }
 }
+
+.checkout .checkout-card {
+    margin-top: 18px;
+    padding: 16px;
+    background: #faf5ed;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.checkout-card legend { padding-inline: 6px; margin: 0; font-size: 16px; }
+.checkout-card .checkout-fields { margin: 0; }
