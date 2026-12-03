@@ -1,6 +1,7 @@
 import "./css/header.css";
 import { Link, NavLink } from "react-router-dom";
 import useScroll from "./useScroll";
+import HeaderSearch from "./HeaderSearch";
 
 export default function Header() {
     const daCuon = useScroll(30);
@@ -32,15 +33,10 @@ export default function Header() {
                     <NavLink to="/thanh-toan">Thanh toán</NavLink>
                 </nav>
 
+                <HeaderSearch />
+
                 {/* Nút chức năng */}
                 <div className="header-actions">
-                    <Link to="/tim-kiem" aria-label="Tìm kiếm">
-                        <i
-                            className="fa-solid fa-magnifying-glass"
-                            aria-hidden="true"
-                        />
-                    </Link>
-
                     <Link to="/gio-hang" aria-label="Giỏ hàng">
                         <i
                             className="fa-solid fa-cart-shopping"
