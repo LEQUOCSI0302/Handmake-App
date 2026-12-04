@@ -46,9 +46,31 @@
 }
 
 .cart-item-qty {
-    color: var(--text-gray);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.cart-item-qty button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--latte);
+    background: var(--white);
+    color: var(--cocoa);
+    border-radius: 4px;
+    cursor: pointer;
 }
 
+.cart-item-qty button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.cart-item-remove {
+    border: none;
+    background: none;
+    color: var(--red);
+    cursor: pointer;
+}
 .cart-item-total {
     min-width: 110px;
     text-align: right;
