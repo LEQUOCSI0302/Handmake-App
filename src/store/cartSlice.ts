@@ -28,9 +28,31 @@ const cartSlice = createSlice({
             }else{
                 state.items.push({ product: action.payload, quantity: 1 });
             }
+        },
+        setQuantity: (state, action: PayloadAction<{ id: number,quantity:number }>) => {
+            if(action.payload.quantity <= 0){
+                state.items= state.items.filter((i) => i.product.id !== action.payload.id);
+                return;
+            }
+            const found = state.items.find((i) => i.product.id === action.payload.id);
+            if(found){
+                found.quantity = action.payload.quantity;
+            }
+        },
+        removeFromCart: (state, action: PayloadAction<number>) => {
+            state.items =  state.items.filter((i) => i.product.id !== action.payload);
+        },
+        addToCartQuantity: (state, action: PayloadAction<{ product: Product, quantity: number }>) => {
+            const { product,quantity } = action.payload;
+            const found = state.items.find((i) => i.product.id === product.id);
+            if(found){
+                found.quantity = Math.min(found.quantity + quantity,product.stock);
+            }else{
+                state.items.push({ product, quantity: Math.min(quantity, product.stock) });
+            }
         }
     }
 });
 
-export const {addToCart } = cartSlice.actions;
+export const {addToCart,setQuantity,removeFromCart,addToCartQuantity } = cartSlice.actions;
 export default cartSlice.reducer;

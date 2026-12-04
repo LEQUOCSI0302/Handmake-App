@@ -5,7 +5,8 @@ import {formatPrice} from "../../utils/formatPrice.ts";
 import {getProductById, getProducts, getReviews, type Reviews} from "../../services/productService.ts";
 import "../css/ProductDetailPage.css";
 import ProductCard from "../../components/ProductCard.tsx";
-
+import {useAppDispatch} from "../../store/hooks.ts";
+import {addToCartQuantity} from "../../store/cartSlice.ts";
 type Review ={
     name: string;
     rating: number;
@@ -27,6 +28,18 @@ function ProductDetailPage() {
     const [content, setContent] = useState("");
     const [email, setEmail] = useState("");
     const [notFound, setNotFound]  = useState(false);
+    const dispatch = useAppDispatch();
+    const [add, setAdd] = useState(false);
+    function addCart(){
+        if(!product){
+            return;
+        }
+        dispatch(addToCartQuantity({ product, quantity }));
+        setAdd(true);
+        setTimeout(()=> setAdd(false),1500);
+    }
+
+
     useEffect(() => {
         setQuantity(1);
         setRelated([]);
@@ -132,8 +145,8 @@ function ProductDetailPage() {
                             <button type="button" aria-label="Tăng số lượng" disabled={quantity >= product.stock} onClick={increaseQuantity}>+</button>
                         </div>
                     </div>
-                    <button className = "product-detail-add" type="submit">
-                        Thêm vào giỏ hàng
+                    <button className = "product-detail-add" type="submit" onClick={addCart}>
+                        {add ? "Đã thêm vào giỏ hàng": "Thêm vào giỏ hàng"}
                     </button>
                     <p className = "product-detail-category">Loại hàng: {product.category}</p>
                 </div>
