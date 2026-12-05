@@ -24,8 +24,10 @@ const cartSlice = createSlice({
         addToCart: (state, action: PayloadAction<Product>) => {
             const found = state.items.find((i) => i.product.id === action.payload.id);
             if(found){
-                found.quantity += 1;
-            }else{
+                if(found.quantity < action.payload.stock) {
+                    found.quantity += 1;
+                }
+            }else if(action.payload.stock > 0){
                 state.items.push({ product: action.payload, quantity: 1 });
             }
         },

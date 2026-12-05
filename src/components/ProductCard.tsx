@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Product } from "../types/product";
-import { useAppDispatch } from "../store/hooks";
+import { useAppDispatch,useAppSelector } from "../store/hooks";
 import { addToCart } from "../store/cartSlice";
 import { formatPrice } from "../utils/formatPrice";
 import "./css/productCard.css";
+import {useSelector} from "react-redux";
 
 const NO_IMAGE = "https://placehold.co/400x400/e7decf/81614a?text=Handmake";
 
@@ -15,12 +16,20 @@ type ProductCardProps = {
 export default function ProductCard({ product }: ProductCardProps) {
     const dispatch = useAppDispatch();
     const [daThem, setDaThem] = useState(false);
+    const quantityInCart = useAppSelector((state) => state.cart.items.find((i) => i.product.id ===  product.id)?.quantity ?? 0);
+    const [isBlock, setIsBlock] = useState(false);
+
     let giamGia = 0;
     if (product.oldPrice) {
         giamGia = Math.round((1 - product.price / product.oldPrice) * 100);
     }
 
     function themVaoGio() {
+        if(quantityInCart >= product.stock){
+            setIsBlock(true);
+            setTimeout(() => setIsBlock(false), 1500);
+            return;
+        }
         dispatch(addToCart(product));
         setDaThem(true);
         setTimeout(() => setDaThem(false), 1500);
@@ -67,13 +76,13 @@ export default function ProductCard({ product }: ProductCardProps) {
 
                     <button
                         type="button"
-                        className="product-card-cart"
+                        className={isBlock ? "product-card-cart is-block": "product-card-cart"}
                         onClick={themVaoGio}
-                        aria-label="Thêm vào giỏ hàng"
-                        title="Thêm vào giỏ hàng"
+                        aria-label={isBlock ? "Đã đạt số lượng tối đa trong kho" : "Thêm vào giỏ hàng"}
+                        title={isBlock ? "Đã đạt số lượng tối đa trong kho" : "Thêm vào giỏ hàng"}
                     >
                         <i
-                            className={daThem ? "fa-solid fa-check" : "fa-solid fa-cart-plus"}
+                            className={isBlock ? "fa-solid fa-xmark" : daThem ? "fa-solid fa-check" : "fa-solid fa-cart-plus"}
                             aria-hidden="true"
                         ></i>
                     </button>
