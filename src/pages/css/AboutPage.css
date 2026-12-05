@@ -55,7 +55,7 @@
 
 .about-factors {
     padding: 60px 0;
-    background: var(--cream);
+    background: var(--white);
 }
 
 .about-subtitle {
@@ -75,7 +75,7 @@
     padding: 28px 24px;
     border: 1px solid var(--latte);
     border-radius: 16px;
-    background: var(--white);
+    background: var(--cream);
     text-align: center;
 }
 
