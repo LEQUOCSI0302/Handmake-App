@@ -112,3 +112,6 @@
 .product-card-cart:hover {
     background: var(--cocoa);
 }
+.product-card-cart.is-block {
+    background: var(--red);
+}
