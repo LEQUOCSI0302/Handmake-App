@@ -15,6 +15,7 @@ import ProductDetailPage from "./pages/product/ProductDetailPage.tsx";
 import BlogDetailPage from "./pages/Blog/BlogDetailPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage";
 import CartPage from "./pages/cart/CartPage.tsx";
+import WishlistPage from "./pages/whistlist/WishlistPage.tsx";
 function App() {
     return (
         <div className="app">
@@ -33,6 +34,7 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:id" element={<BlogDetailPage/>} />
                 <Route path="/chinh-sach/:policyId" element={<PolicyPage/>} />
+                <Route path="/yeu-thich" element={<WishlistPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
 

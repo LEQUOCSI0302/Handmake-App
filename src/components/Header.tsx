@@ -37,6 +37,12 @@ export default function Header() {
 
                 {/* Nút chức năng */}
                 <div className="header-actions">
+                    <Link to="/yeu-thich" aria-label="Danh sách yêu thích">
+                        <i
+                            className="fa-solid fa-heart"
+                            aria-hidden="true"
+                        />
+                    </Link>
                     <Link to="/gio-hang" aria-label="Giỏ hàng">
                         <i
                             className="fa-solid fa-cart-shopping"
