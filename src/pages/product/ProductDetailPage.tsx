@@ -5,8 +5,9 @@ import {formatPrice} from "../../utils/formatPrice.ts";
 import {getProductById, getProducts, getReviews, type Reviews} from "../../services/productService.ts";
 import "../css/ProductDetailPage.css";
 import ProductCard from "../../components/ProductCard.tsx";
-import {useAppDispatch} from "../../store/hooks.ts";
 import {addToCartQuantity} from "../../store/cartSlice.ts";
+import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
+import { toggleFavorite } from "../../store/wishlistSlice.ts";
 type Review ={
     name: string;
     rating: number;
@@ -30,6 +31,7 @@ function ProductDetailPage() {
     const [notFound, setNotFound]  = useState(false);
     const dispatch = useAppDispatch();
     const [add, setAdd] = useState(false);
+    const isFavorite = useAppSelector((state) => state.wishlist.items.some((p) => p.id === product?.id));
     function addCart(){
         if(!product){
             return;
@@ -147,6 +149,14 @@ function ProductDetailPage() {
                     </div>
                     <button className = "product-detail-add" type="submit" onClick={addCart}>
                         {add ? "Đã thêm vào giỏ hàng": "Thêm vào giỏ hàng"}
+                    </button>
+                    <button
+                        className={isFavorite ? "product-detail-favorite is-favorite" : "product-detail-favorite"}
+                        type="button"
+                        onClick={() => product && dispatch(toggleFavorite(product))}
+                        aria-label={isFavorite ? "Bỏ khỏi danh sách yêu thích" : "Thêm vào danh sách yêu thích"}
+                        title={isFavorite ? "Bỏ yêu thích" : "Yêu thích"}>
+                        <i className={isFavorite ? "fa-solid fa-heart" : "fa-regular fa-heart"} aria-hidden="true"></i>
                     </button>
                     <p className = "product-detail-category">Loại hàng: {product.category}</p>
                 </div>

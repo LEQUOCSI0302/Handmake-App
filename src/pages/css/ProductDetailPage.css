@@ -296,3 +296,20 @@
 .product-detail-review-submit:hover {
     background: var(--cocoa);
 }
+.product-detail-favorite {
+    width: 42px;
+    height: 42px;
+    margin-left: 10px;
+    border: 1px solid var(--toffee);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--cocoa);
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.product-detail-favorite.is-favorite {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
