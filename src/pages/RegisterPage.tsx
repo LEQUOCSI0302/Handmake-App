@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { loginSuccess } from "../store/authSlice";
+import { register } from "../services/authService";
 import "./css/LoginPage.css";
 import "./css/RegisterPage.css";
 
@@ -18,6 +21,10 @@ interface LoiForm {
 }
 
 export default function RegisterPage() {
+    const dispatch = useAppDispatch();
+    const navigate = useNavigate();
+    const user = useAppSelector((state) => state.auth.user);
+
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
@@ -26,6 +33,8 @@ export default function RegisterPage() {
     const [dongY, setDongY] = useState(false);
     const [hienMatKhau, setHienMatKhau] = useState(false);
     const [loi, setLoi] = useState<LoiForm>({});
+    const [loiChung, setLoiChung] = useState("");
+    const [dangGui, setDangGui] = useState(false);
 
     function kiemTra(): boolean {
         const loiMoi: LoiForm = {};
@@ -68,14 +77,44 @@ export default function RegisterPage() {
         return Object.keys(loiMoi).length === 0;
     }
 
-    function xuLyDangKy(e: FormEvent<HTMLFormElement>) {
+    async function xuLyDangKy(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        setLoiChung("");
 
         if (!kiemTra()) {
             return;
         }
 
-        alert("Thông tin hợp lệ!");
+        setDangGui(true);
+        try {
+            const nguoiDung = await register({ name, email, phone, password });
+            dispatch(loginSuccess(nguoiDung));
+            navigate("/");
+        } catch (error) {
+            setLoiChung(error instanceof Error ? error.message : "Đăng ký thất bại.");
+        } finally {
+            setDangGui(false);
+        }
+    }
+
+    if (user) {
+        return (
+            <main className="login-page">
+                <div className="login-welcome">
+                    <i className="fa-solid fa-circle-user" aria-hidden="true"></i>
+                    <h1>Bạn đã có tài khoản</h1>
+                    <p>Bạn đang đăng nhập bằng email {user.email}.</p>
+                    <div className="login-welcome-actions">
+                        <Link to="/" className="login-button">
+                            Về trang chủ
+                        </Link>
+                        <Link to="/tai-khoan" className="login-button-outline register-link-button">
+                            Xem tài khoản
+                        </Link>
+                    </div>
+                </div>
+            </main>
+        );
     }
 
     return (
@@ -93,6 +132,8 @@ export default function RegisterPage() {
                 <form className="login-form" onSubmit={xuLyDangKy} noValidate>
                     <h1>Đăng ký</h1>
                     <p className="login-subtitle">Điền thông tin để tạo tài khoản mới.</p>
+
+                    {loiChung && <p className="login-error-box">{loiChung}</p>}
 
                     <label htmlFor="name">Họ tên</label>
                     <input
@@ -180,8 +221,8 @@ export default function RegisterPage() {
                     </label>
                     {loi.agree && <p className="login-field-error">{loi.agree}</p>}
 
-                    <button type="submit" className="login-button register-submit">
-                        Đăng ký
+                    <button type="submit" className="login-button register-submit" disabled={dangGui}>
+                        {dangGui ? "Đang đăng ký..." : "Đăng ký"}
                     </button>
 
                     <p className="login-register">
