@@ -32,3 +32,9 @@
 .register-submit {
     margin-top: 18px;
 }
+
+.register-link-button {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+}

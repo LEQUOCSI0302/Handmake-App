@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { loginSuccess } from "../store/authSlice";
 import { register } from "../services/authService";
 import "./css/LoginPage.css";
 import "./css/RegisterPage.css";
@@ -19,7 +21,9 @@ interface LoiForm {
 }
 
 export default function RegisterPage() {
+    const dispatch = useAppDispatch();
     const navigate = useNavigate();
+    const user = useAppSelector((state) => state.auth.user);
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -84,13 +88,33 @@ export default function RegisterPage() {
         setDangGui(true);
         try {
             const nguoiDung = await register({ name, email, phone, password });
-            alert("Đăng ký thành công! Chào " + nguoiDung.name + ", mời bạn đăng nhập.");
-            navigate("/tai-khoan");
+            dispatch(loginSuccess(nguoiDung));
+            navigate("/");
         } catch (error) {
             setLoiChung(error instanceof Error ? error.message : "Đăng ký thất bại.");
         } finally {
             setDangGui(false);
         }
+    }
+
+    if (user) {
+        return (
+            <main className="login-page">
+                <div className="login-welcome">
+                    <i className="fa-solid fa-circle-user" aria-hidden="true"></i>
+                    <h1>Bạn đã có tài khoản</h1>
+                    <p>Bạn đang đăng nhập bằng email {user.email}.</p>
+                    <div className="login-welcome-actions">
+                        <Link to="/" className="login-button">
+                            Về trang chủ
+                        </Link>
+                        <Link to="/tai-khoan" className="login-button-outline register-link-button">
+                            Xem tài khoản
+                        </Link>
+                    </div>
+                </div>
+            </main>
+        );
     }
 
     return (
