@@ -10,7 +10,8 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'comments-api',
+      name: 'handmake-local-api',
+      enforce: 'pre',
       configurePreviewServer(server) {
         server.middlewares.use(checkoutApi(resolve(server.config.root, 'mock')))
         server.middlewares.use(commentApi(resolve(server.config.root, 'mock')))

@@ -1,10 +1,11 @@
+import { checkoutApi, orderHistoryToken } from "../../services/checkoutService";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { consumeOrder } from "../../store/cartSlice";
 import { formatPrice } from "../../utils/formatPrice";
 import defaultForm from "../../../mock/checkout-form.json";
-import "./CheckoutPage.css";
+import "../css/CheckoutPage.css";
 
 interface Field {
     id: string; label: string; type: string; placeholder: string;
@@ -20,27 +21,49 @@ interface Payload { items: Line[]; shipping: Record<string, string>; payment: st
 interface Quote { items: (Line & { name: string; subtotal: number })[]; total: number; requestId: string }
 interface Receipt { orderId: string; total: number }
 
-async function checkoutApi<T>(path: string, body?: object): Promise<T> {
-    const response = await fetch("/api/checkout/" + path, body ? {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-    } : undefined);
-    if (!response.headers.get("content-type")?.includes("application/json")) {
-        throw new Error(`/api/checkout/${path} trả HTTP ${response.status} nhưng không có JSON. Hãy mở trang bằng địa chỉ Local của npm run dev.`);
+type Values = Record<string, string>;
+
+function validateShipping(values: Values): Values {
+    const errors: Values = {};
+    if (!values.name?.trim()) errors.name = "Vui lòng nhập họ tên người nhận.";
+    if (!/^\+?\d{9,15}$/.test((values.phone ?? "").replace(/[\s().-]/g, ""))) {
+        errors.phone = "Vui lòng nhập số điện thoại hợp lệ.";
     }
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || "API thanh toán gặp lỗi.");
-    return result;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email?.trim() ?? "")) {
+        errors.email = "Vui lòng nhập email hợp lệ, ví dụ an@example.com.";
+    }
+    if (!values.address?.trim()) errors.address = "Vui lòng nhập địa chỉ nhận hàng.";
+    return errors;
 }
 
-function Fields({ fields, shipping = false }: { fields: Field[]; shipping?: boolean }) {
-    return <div className="checkout-fields">{fields.map(field => (
-        <label className={"checkout-field" + (field.halfWidth ? " checkout-half" : "")} key={field.id}>
+interface FieldsProps {
+    fields: Field[];
+    values?: Values;
+    errors?: Values;
+    onChange?: (id: string, value: string) => void;
+}
+
+function Fields({ fields, values, errors = {}, onChange }: FieldsProps) {
+    return <div className="checkout-fields">{fields.map(field => {
+        const props = {
+            id: "checkout-" + field.id,
+            name: field.id,
+            placeholder: field.placeholder,
+            value: values ? values[field.id] ?? "" : undefined,
+            required: Boolean(values && field.id !== "note"),
+            "aria-invalid": Boolean(errors[field.id]),
+            "aria-describedby": errors[field.id] ? "error-" + field.id : undefined,
+            onChange: onChange ? (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+                onChange(field.id, event.target.value) : undefined
+        };
+        return <label key={field.id} className={field.halfWidth ? "checkout-field checkout-half" : "checkout-field"}>
             {field.label}
-            {field.type === "textarea" ? <textarea name={field.id} rows={3} placeholder={field.placeholder} /> :
-                <input name={field.id} type={field.type} autoComplete={field.autoComplete} required={shipping}
-                    inputMode={field.numericKeyboard ? "numeric" : undefined} placeholder={field.placeholder} maxLength={field.maxLength} />}
-        </label>
-    ))}</div>;
+            {field.type === "textarea" ? <textarea {...props} rows={3} /> :
+                <input {...props} type={field.type} autoComplete={field.autoComplete}
+                    inputMode={field.numericKeyboard ? "numeric" : undefined} maxLength={field.maxLength} />}
+            {errors[field.id] && <small className="checkout-field-error" id={"error-" + field.id}>{errors[field.id]}</small>}
+        </label>;
+    })}</div>;
 }
 
 export default function CheckoutPage() {
@@ -49,12 +72,16 @@ export default function CheckoutPage() {
     const [config, setConfig] = useState<Config>(defaultForm);
     const [connectionError, setConnectionError] = useState("");
     const [attempt, setAttempt] = useState(0);
+    const [draft, setDraft] = useState<Values>({});
+    const [attempted, setAttempted] = useState(false);
+    const errors = attempted ? validateShipping(draft) : {};
     const [payment, setPayment] = useState("cash");
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const lock = useRef(false);
     const [review, setReview] = useState<{ quote: Quote; payload: Payload }>();
-    const [receipt, setReceipt] = useState<Receipt>();
+    const userId = useAppSelector(state => state.auth.user?.id);
+    const navigate = useNavigate();
     const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
     const total = cart.reduce((sum, item) => sum + item.quantity * item.product.price, 0);
     const method = config?.paymentMethods.find(option => option.id === payment);
@@ -79,6 +106,14 @@ export default function CheckoutPage() {
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (lock.current || !cart.length || !config) return;
+        if (!review) {
+            setAttempted(true);
+            const invalid = Object.keys(validateShipping(draft))[0];
+            if (invalid) {
+                document.getElementById("checkout-" + invalid)?.focus();
+                return;
+            }
+        }
         const fields = new FormData(event.currentTarget);
         lock.current = true;
         setBusy(true);
@@ -90,12 +125,12 @@ export default function CheckoutPage() {
                     throw new Error("Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại.");
                 }
                 const result = await checkoutApi<Receipt>("orders", { ...review.payload,
-                    expectedTotal: review.quote.total, requestId: review.quote.requestId });
-                setReceipt(result);
+                    expectedTotal: review.quote.total, requestId: review.quote.requestId }, orderHistoryToken(userId));
                 dispatch(consumeOrder(review.payload.items));
+                navigate("/thanh-toan", { replace: true, state: { placedOrder: result.orderId } });
             } else {
                 const shipping = Object.fromEntries(config.shippingFields.map(field =>
-                    [field.id, String(fields.get(field.id) ?? "").trim()]));
+                    [field.id, (draft[field.id] ?? "").trim()]));
                 const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim() };
                 const quote = await checkoutApi<Quote>("quote", payload);
                 setReview({ quote, payload });
@@ -109,21 +144,19 @@ export default function CheckoutPage() {
     }
 
     return <main className="checkout"><div className="checkout-inner">
-        <h1>{receipt ? "Đã ghi nhận đơn hàng" : review ? "Xác nhận đặt hàng" : "Thanh toán"}</h1>
+        <h1>{review ? "Xác nhận đặt hàng" : "Thanh toán"}</h1>
         {connectionError && <div role="alert">
             <p>Đang dùng biểu mẫu có sẵn. {connectionError}</p>
             <button type="button" onClick={() => setAttempt(n => n + 1)}>Kiểm tra lại API</button>
         </div>}
         {error && <p role="alert">{error}</p>}
-        {receipt ? <section className="checkout-panel" role="status">
-            <p>Mã đơn: {receipt.orderId}</p><p>Tổng tiền: {formatPrice(receipt.total)}</p>
-            <p>Trạng thái: Chờ thanh toán (demo).</p><Link to="/san-pham">Tiếp tục mua sắm</Link>
-        </section> : !cart.length ? <p>Giỏ hàng trống. <Link to="/san-pham">Chọn sản phẩm</Link></p>
+        {!cart.length ? <p>Giỏ hàng trống. <Link to="/san-pham">Chọn sản phẩm</Link></p>
 
-        : <form className="checkout-columns" onSubmit={submit}>
+        : <form className="checkout-columns" onSubmit={submit} noValidate>
             <section className="checkout-panel">
                 <fieldset disabled={busy || !!review} hidden={!!review}>
-                    <legend>Thông tin nhận hàng</legend><Fields fields={config.shippingFields} shipping />
+                    <legend>Thông tin nhận hàng</legend><Fields fields={config.shippingFields} values={draft} errors={errors}
+                        onChange={(id, value) => setDraft(current => ({ ...current, [id]: value }))} />
                     <fieldset><legend>Phương thức thanh toán</legend>
                         {config.paymentMethods.map(option => <label key={option.id} className="checkout-choice">
                             <input type="radio" name="payment" checked={payment === option.id} onChange={() => setPayment(option.id)} />
