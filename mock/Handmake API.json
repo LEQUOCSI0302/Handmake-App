@@ -193,6 +193,37 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "20187a68-4905-4062-b264-e67c18120491",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "checkout",
+      "responses": [
+        {
+          "uuid": "17ddd791-77c9-4f8b-b38a-c37c7b985179",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "FILE",
+          "filePath": "./checkout-form.json",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -219,6 +250,10 @@
     {
       "type": "route",
       "uuid": "638a2f8d-0d9b-41cc-b6b5-3088a13d5040"
+    },
+    {
+      "type": "route",
+      "uuid": "20187a68-4905-4062-b264-e67c18120491"
     }
   ],
   "proxyMode": false,

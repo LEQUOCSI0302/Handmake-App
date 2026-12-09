@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { commentApi } from './mock/commentApi.ts'
+import { checkoutApi } from './mock/checkoutApi.ts'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -11,9 +12,11 @@ export default defineConfig({
     {
       name: 'comments-api',
       configurePreviewServer(server) {
+        server.middlewares.use(checkoutApi(resolve(server.config.root, 'mock')))
         server.middlewares.use(commentApi(resolve(server.config.root, 'mock')))
       },
       configureServer(server) {
+        server.middlewares.use(checkoutApi(resolve(server.config.root, 'mock')))
         server.middlewares.use(commentApi(resolve(server.config.root, 'mock')))
       },
     },

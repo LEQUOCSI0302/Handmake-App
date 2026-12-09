@@ -63,3 +63,6 @@
 }
 .checkout-card legend { padding-inline: 6px; margin: 0; font-size: 16px; }
 .checkout-card .checkout-fields { margin: 0; }
+
+.checkout-primary:enabled { background: #71513e; color: #fff; cursor: pointer; }
+.checkout [role="alert"] { margin-bottom: 16px; color: #912e20; }

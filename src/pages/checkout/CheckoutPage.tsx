@@ -1,118 +1,156 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { consumeOrder } from "../../store/cartSlice";
+import { formatPrice } from "../../utils/formatPrice";
+import defaultForm from "../../../mock/checkout-form.json";
 import "./CheckoutPage.css";
 
-const sampleItems = [
-    { name: "Dây Treo Hình Mèo Nâu", image: "/images/ImagesProducts/1.jpg", quantity: 1, price: 180000 },
-    { name: "Muỗng Gỗ Cán Cành Cây", image: "/images/ImagesProducts/2.jpg", quantity: 2, price: 190000 },
-];
+interface Field {
+    id: string; label: string; type: string; placeholder: string;
+    halfWidth?: boolean; autoComplete?: string; numericKeyboard?: boolean; maxLength?: number;
+}
+interface Config {
+    shippingFields: Field[];
+    paymentMethods: { id: string; label: string; showCardFields: boolean }[];
+    cardFields: Field[];
+}
+interface Line { id: number; quantity: number }
+interface Payload { items: Line[]; shipping: Record<string, string>; payment: string; taxCode: string }
+interface Quote { items: (Line & { name: string; subtotal: number })[]; total: number; requestId: string }
+interface Receipt { orderId: string; total: number }
 
-function money(amount: number) {
-    return amount.toLocaleString("vi-VN") + " ₫";
+async function checkoutApi<T>(path: string, body?: object): Promise<T> {
+    const response = await fetch("/api/checkout/" + path, body ? {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    } : undefined);
+    if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error(`/api/checkout/${path} trả HTTP ${response.status} nhưng không có JSON. Hãy mở trang bằng địa chỉ Local của npm run dev.`);
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || "API thanh toán gặp lỗi.");
+    return result;
+}
+
+function Fields({ fields, shipping = false }: { fields: Field[]; shipping?: boolean }) {
+    return <div className="checkout-fields">{fields.map(field => (
+        <label className={"checkout-field" + (field.halfWidth ? " checkout-half" : "")} key={field.id}>
+            {field.label}
+            {field.type === "textarea" ? <textarea name={field.id} rows={3} placeholder={field.placeholder} /> :
+                <input name={field.id} type={field.type} autoComplete={field.autoComplete} required={shipping}
+                    inputMode={field.numericKeyboard ? "numeric" : undefined} placeholder={field.placeholder} maxLength={field.maxLength} />}
+        </label>
+    ))}</div>;
 }
 
 export default function CheckoutPage() {
-    const [payment, setPayment] = useState<"cash" | "transfer">("cash");
-    const total = sampleItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const cart = useAppSelector(state => state.cart.items);
+    const dispatch = useAppDispatch();
+    const [config, setConfig] = useState<Config>(defaultForm);
+    const [connectionError, setConnectionError] = useState("");
+    const [attempt, setAttempt] = useState(0);
+    const [payment, setPayment] = useState("cash");
+    const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    const [review, setReview] = useState<{ quote: Quote; payload: Payload }>();
+    const [receipt, setReceipt] = useState<Receipt>();
+    const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
+    const total = cart.reduce((sum, item) => sum + item.quantity * item.product.price, 0);
+    const method = config?.paymentMethods.find(option => option.id === payment);
 
-    return (
-        <main className="checkout">
-            <div className="checkout-inner">
-                <h1>Thanh toán</h1>
-                <div className="checkout-columns">
-                    <section className="checkout-panel">
-                        <h2>Thông tin nhận hàng</h2>
+    useEffect(() => {
+        let active = true;
+        setConnectionError("");
+        checkoutApi<Config>("form").then(result => {
+            if (!Array.isArray(result?.shippingFields) || !Array.isArray(result.paymentMethods) || !Array.isArray(result.cardFields)) {
+                throw new Error("API trả cấu hình sai định dạng.");
+            }
+            if (active) {
+                setConfig(result);
+                setPayment(current => result.paymentMethods.some(option => option.id === current) ? current : result.paymentMethods[0]?.id ?? "");
+            }
+        }).catch(err => {
+            if (active) setConnectionError(err instanceof Error ? err.message : "Không kết nối được API thanh toán.");
+        });
+        return () => { active = false; };
+    }, [attempt]);
 
-                        <div className="checkout-fields">
-                            <label className="checkout-field">
-                                Họ và tên
-                                <input type="text" autoComplete="name" placeholder="Nhập họ và tên người nhận" />
-                            </label>
-                            <label className="checkout-field checkout-half">
-                                Số điện thoại
-                                <input type="tel" autoComplete="tel" placeholder="Nhập số điện thoại" />
-                            </label>
-                            <label className="checkout-field checkout-half">
-                                Email
-                                <input type="email" autoComplete="email" placeholder="Nhập địa chỉ email" />
-                            </label>
-                            <label className="checkout-field">
-                                Địa chỉ nhận hàng
-                                <input type="text" autoComplete="street-address" placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành" />
-                            </label>
-                            <label className="checkout-field">
-                                Ghi chú (tùy chọn)
-                                <textarea rows={3} placeholder="Ví dụ: Gọi trước khi giao hàng" />
-                            </label>
+    async function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (lock.current || !cart.length || !config) return;
+        const fields = new FormData(event.currentTarget);
+        lock.current = true;
+        setBusy(true);
+        setError("");
+        try {
+            if (review) {
+                if (JSON.stringify(lines) !== JSON.stringify(review.payload.items)) {
+                    setReview(undefined);
+                    throw new Error("Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại.");
+                }
+                const result = await checkoutApi<Receipt>("orders", { ...review.payload,
+                    expectedTotal: review.quote.total, requestId: review.quote.requestId });
+                setReceipt(result);
+                dispatch(consumeOrder(review.payload.items));
+            } else {
+                const shipping = Object.fromEntries(config.shippingFields.map(field =>
+                    [field.id, String(fields.get(field.id) ?? "").trim()]));
+                const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim() };
+                const quote = await checkoutApi<Quote>("quote", payload);
+                setReview({ quote, payload });
+            }
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Gửi yêu cầu thất bại. Vui lòng thử lại.");
+        } finally {
+            lock.current = false;
+            setBusy(false);
+        }
+    }
 
-                        </div>
+    return <main className="checkout"><div className="checkout-inner">
+        <h1>{receipt ? "Đã ghi nhận đơn hàng" : review ? "Xác nhận đặt hàng" : "Thanh toán"}</h1>
+        {connectionError && <div role="alert">
+            <p>Đang dùng biểu mẫu có sẵn. {connectionError}</p>
+            <button type="button" onClick={() => setAttempt(n => n + 1)}>Kiểm tra lại API</button>
+        </div>}
+        {error && <p role="alert">{error}</p>}
+        {receipt ? <section className="checkout-panel" role="status">
+            <p>Mã đơn: {receipt.orderId}</p><p>Tổng tiền: {formatPrice(receipt.total)}</p>
+            <p>Trạng thái: Chờ thanh toán (demo).</p><Link to="/san-pham">Tiếp tục mua sắm</Link>
+        </section> : !cart.length ? <p>Giỏ hàng trống. <Link to="/san-pham">Chọn sản phẩm</Link></p>
 
-                        <fieldset>
-                            <legend>Phương thức thanh toán</legend>
-                            <label className="checkout-choice">
-                                <input type="radio" name="payment" value="cash" checked={payment === "cash"}
-                                    onChange={() => setPayment("cash")} />
-                                Tiền mặt khi nhận hàng
-                            </label>
-                            <label className="checkout-choice">
-                                <input type="radio" name="payment" value="transfer" checked={payment === "transfer"}
-                                    onChange={() => setPayment("transfer")} />
-                                Chuyển khoản ngân hàng
-                            </label>
-                        </fieldset>
-                        {payment === "transfer" && (
-                            <fieldset className="checkout-card">
-                                <legend>Thông tin thẻ mẫu</legend>
-                                <div className="checkout-fields">
-                                    <label className="checkout-field">
-                                        Tên ngân hàng
-                                        <input type="text" autoComplete="off" placeholder="Tên ngân hàng phát hành thẻ" />
-                                    </label>
-                                    <label className="checkout-field">
-                                        Tên chủ thẻ
-                                        <input type="text" autoComplete="off" placeholder="NGUYEN VAN A" />
-                                    </label>
-                                    <label className="checkout-field checkout-half">
-                                        Số thẻ
-                                        <input type="text" inputMode="numeric" autoComplete="off" maxLength={23}
-                                            placeholder="0000 0000 0000 0000" />
-                                    </label>
-                                    <label className="checkout-field checkout-half">
-                                        Ngày hết hạn
-                                        <input type="text" autoComplete="off" maxLength={5} placeholder="MM/YY" />
-                                    </label>
-                                    <label className="checkout-field">
-                                        Mã số thuế (tùy chọn)
-                                        <input type="text" name="taxCode" autoComplete="off"
-                                            placeholder="Nhập mã số thuế" />
-                                    </label>
-                                </div>
-                            </fieldset>
-                        )}
-                    </section>
-
-                    <section className="checkout-panel checkout-summary">
-                        <div className="checkout-summary-heading">
-                            <h2>Đơn hàng mẫu</h2>
-                            <span>{sampleItems.reduce((n, item) => n + item.quantity, 0)} sản phẩm</span>
-                        </div>
-                        <ul>{sampleItems.map(item => (
-                            <li key={item.name}>
-                                <img src={item.image} alt="" width="56" height="56" />
-                                <div>
-                                    <strong>{item.name}</strong>
-                                    <small>{item.quantity} × {money(item.price)}</small>
-                                </div>
-                                <span>{money(item.quantity * item.price)}</span>
-                            </li>
-                        ))}</ul>
-                        <div className="checkout-total">
-                            <strong>Tổng thanh toán</strong>
-                            <strong>{money(total)}</strong>
-                        </div>
-                        <button className="checkout-primary" type="button" disabled>Tiếp tục xác nhận</button>
-                    </section>
-                </div>
-            </div>
-        </main>
-    );
+        : <form className="checkout-columns" onSubmit={submit}>
+            <section className="checkout-panel">
+                <fieldset disabled={busy || !!review} hidden={!!review}>
+                    <legend>Thông tin nhận hàng</legend><Fields fields={config.shippingFields} shipping />
+                    <fieldset><legend>Phương thức thanh toán</legend>
+                        {config.paymentMethods.map(option => <label key={option.id} className="checkout-choice">
+                            <input type="radio" name="payment" checked={payment === option.id} onChange={() => setPayment(option.id)} />
+                            {option.label}</label>)}
+                    </fieldset>
+                    {method?.showCardFields && <fieldset className="checkout-card">
+                        <legend>Thông tin thẻ mẫu</legend><Fields fields={config.cardFields} />
+                    </fieldset>}
+                </fieldset>
+                {review && <><h2>Thông tin nhận hàng</h2>
+                    {config.shippingFields.filter(field => review.payload.shipping[field.id]).map(field =>
+                        <p key={field.id}>{field.label}: {review.payload.shipping[field.id]}</p>)}
+                    <p>Phương thức: {method?.label}</p>
+                    {review.payload.taxCode && <p>Mã số thuế: {review.payload.taxCode}</p>}
+                    <button type="button" disabled={busy} onClick={() => { setReview(undefined); setError(""); }}>Sửa thông tin</button></>}
+            </section>
+            <section className="checkout-panel checkout-summary">
+                <h2>Đơn hàng của anh/chị</h2>
+                <ul>{cart.map(({ product, quantity }) => {
+                    const line = review?.quote.items.find(item => item.id === product.id);
+                    return <li key={product.id}><img src={product.image} alt="" />
+                        <div><strong>{line?.name ?? product.name}</strong><small>Số lượng: {line?.quantity ?? quantity}</small></div>
+                        <span>{formatPrice(line?.subtotal ?? quantity * product.price)}</span></li>;
+                })}</ul>
+                <div className="checkout-total"><strong>Tổng thanh toán</strong><strong>{formatPrice(review?.quote.total ?? total)}</strong></div>
+                <button className="checkout-primary" disabled={busy} type="submit">{busy ? "Đang xử lý…" : review ? "Xác nhận đặt hàng" : "Tiếp tục xác nhận"}</button>
+            </section>
+        </form>}
+    </div></main>;
 }

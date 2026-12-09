@@ -1,6 +1,6 @@
 import {Link} from "react-router-dom";
 import "../css/CartPage.css";
-import {useSelector, useDispatch} from "react-redux";
+import {useSelector} from "react-redux";
 import {type CartItem, removeFromCart, setQuantity} from "../../store/cartSlice.ts";
 import {formatPrice} from "../../utils/formatPrice.ts";
 import {useAppDispatch} from "../../store/hooks.ts";
@@ -44,7 +44,7 @@ function  CartPage(){
                 ))}
             </ul>
             <p className="cart-total">Tổng cộng: <strong>{formatPrice(total)}</strong></p>
-            <Link to="/san-pham">Tiếp tục mua sắm</Link>
+            <Link to="/thanh-toan">Tiến hành thanh toán</Link> · <Link to="/san-pham">Tiếp tục mua sắm</Link>
         </main>
     )
 }

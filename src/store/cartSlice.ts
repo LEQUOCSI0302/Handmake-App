@@ -31,6 +31,13 @@ const cartSlice = createSlice({
                 state.items.push({ product: action.payload, quantity: 1 });
             }
         },
+        consumeOrder: (state, action: PayloadAction<{ id: number; quantity: number }[]>) => {
+            for (const line of action.payload) {
+                const current = state.items.find(item => item.product.id === line.id);
+                if (current) current.quantity -= line.quantity;
+            }
+            state.items = state.items.filter(item => item.quantity > 0);
+        },
         setQuantity: (state, action: PayloadAction<{ id: number,quantity:number }>) => {
             if(action.payload.quantity <= 0){
                 state.items= state.items.filter((i) => i.product.id !== action.payload.id);
@@ -56,5 +63,5 @@ const cartSlice = createSlice({
     }
 });
 
-export const {addToCart,setQuantity,removeFromCart,addToCartQuantity } = cartSlice.actions;
+export const {addToCart,setQuantity,removeFromCart,addToCartQuantity,consumeOrder } = cartSlice.actions;
 export default cartSlice.reducer;

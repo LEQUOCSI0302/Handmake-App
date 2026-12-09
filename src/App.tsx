@@ -35,6 +35,8 @@ function App() {
                 <Route path="/blog/:id" element={<BlogDetailPage/>} />
                 <Route path="/chinh-sach/:policyId" element={<PolicyPage/>} />
                 <Route path="/yeu-thich" element={<WishlistPage />} />
+                <Route path="/gio-hang" element={<CartPage />} />
+                <Route path="/thanh-toan" element={<CheckoutPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
 
