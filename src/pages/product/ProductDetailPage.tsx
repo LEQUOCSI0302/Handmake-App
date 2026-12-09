@@ -5,7 +5,9 @@ import {formatPrice} from "../../utils/formatPrice.ts";
 import {getProductById, getProducts, getReviews, type Reviews} from "../../services/productService.ts";
 import "../css/ProductDetailPage.css";
 import ProductCard from "../../components/ProductCard.tsx";
-
+import {addToCartQuantity} from "../../store/cartSlice.ts";
+import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
+import { toggleFavorite } from "../../store/wishlistSlice.ts";
 type Review ={
     name: string;
     rating: number;
@@ -27,6 +29,19 @@ function ProductDetailPage() {
     const [content, setContent] = useState("");
     const [email, setEmail] = useState("");
     const [notFound, setNotFound]  = useState(false);
+    const dispatch = useAppDispatch();
+    const [add, setAdd] = useState(false);
+    const isFavorite = useAppSelector((state) => state.wishlist.items.some((p) => p.id === product?.id));
+    function addCart(){
+        if(!product){
+            return;
+        }
+        dispatch(addToCartQuantity({ product, quantity }));
+        setAdd(true);
+        setTimeout(()=> setAdd(false),1500);
+    }
+
+
     useEffect(() => {
         setQuantity(1);
         setRelated([]);
@@ -132,8 +147,16 @@ function ProductDetailPage() {
                             <button type="button" aria-label="Tăng số lượng" disabled={quantity >= product.stock} onClick={increaseQuantity}>+</button>
                         </div>
                     </div>
-                    <button className = "product-detail-add" type="submit">
-                        Thêm vào giỏ hàng
+                    <button className = "product-detail-add" type="submit" onClick={addCart}>
+                        {add ? "Đã thêm vào giỏ hàng": "Thêm vào giỏ hàng"}
+                    </button>
+                    <button
+                        className={isFavorite ? "product-detail-favorite is-favorite" : "product-detail-favorite"}
+                        type="button"
+                        onClick={() => product && dispatch(toggleFavorite(product))}
+                        aria-label={isFavorite ? "Bỏ khỏi danh sách yêu thích" : "Thêm vào danh sách yêu thích"}
+                        title={isFavorite ? "Bỏ yêu thích" : "Yêu thích"}>
+                        <i className={isFavorite ? "fa-solid fa-heart" : "fa-regular fa-heart"} aria-hidden="true"></i>
                     </button>
                     <p className = "product-detail-category">Loại hàng: {product.category}</p>
                 </div>
@@ -148,7 +171,27 @@ function ProductDetailPage() {
 
                 {tab === "mota" ? (
                     <div className = "product-detail-desc">
-                        <p className = "product-detail-description">{product.description}</p>
+                        {product.description.split("\n\n").map((block,i)=>{
+                            if(block.startsWith("# ")){
+                                return <h3 key = {i}>{block.slice(2)}</h3>
+                            }
+                            if(block.startsWith("- ")){
+                                return(
+                                    <ul key = {i}>
+                                        {block.split("\n").map((line,j)=>(
+                                            <li key={j}>{line.slice(2)}</li>
+                                        ))}
+                                    </ul>
+                                );
+                            }
+                            return(
+                                <p className="product-detail-description" key={i}>
+                                    {block}
+
+                                </p>
+                            );
+                        })}
+
                     </div>
                 ):(
                     <div className ="product-detail-reviews">

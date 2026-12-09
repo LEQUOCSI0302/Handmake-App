@@ -112,3 +112,15 @@
 .product-card-cart:hover {
     background: var(--cocoa);
 }
+.product-card-cart.is-block {
+    background: var(--red);
+}
+.product-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.product-card-cart.is-favorite {
+    background: var(--red);
+}

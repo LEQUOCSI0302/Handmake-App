@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import type { Product } from "../types/product";
 import { getProducts } from "../services/productService";
 import { normalizeText } from "../utils/normalizeText";
@@ -14,6 +14,7 @@ export default function ProductListPage() {
     const [dangTai, setDangTai] = useState(true);
     const [loi, setLoi] = useState("");
     const [searchParams, setSearchParams] = useSearchParams();
+    const location = useLocation();
 
     const danhMuc = searchParams.get("danh-muc") || TAT_CA;
     const sapXep = searchParams.get("sap-xep") || MAC_DINH;
@@ -25,6 +26,15 @@ export default function ProductListPage() {
             .catch(() => setLoi("Không tải được sản phẩm. Bạn kiểm tra Mockoon đã chạy chưa nhé."))
             .finally(() => setDangTai(false));
     }, []);
+
+    const [stateCu, setStateCu] = useState(location.state);
+    if (location.state !== stateCu) {
+        setStateCu(location.state);
+        const state = location.state as { tuKhoa?: string } | null;
+        if (state?.tuKhoa !== undefined) {
+            setTuKhoa(state.tuKhoa);
+        }
+    }
 
     const cacDanhMuc = [TAT_CA, ...new Set(products.map((p) => p.category))];
 

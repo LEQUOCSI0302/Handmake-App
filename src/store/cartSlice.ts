@@ -24,17 +24,16 @@ const cartSlice = createSlice({
         addToCart: (state, action: PayloadAction<Product>) => {
             const found = state.items.find((i) => i.product.id === action.payload.id);
             if(found){
-                found.quantity += 1;
-            }else{
+                if(found.quantity < action.payload.stock) {
+                    found.quantity += 1;
+                }
+            }else if(action.payload.stock > 0){
                 state.items.push({ product: action.payload, quantity: 1 });
             }
         },
-        removeFromCart: (state, action: PayloadAction<number>) => {
-            state.items = state.items.filter((i) => i.product.id !== action.payload)
-        },
-        setQuantity: (state, action: PayloadAction<{ id: number,quantity: number }>) => {
-            if( action.payload.quantity <= 0 ){
-                state.items = state.items.filter((i) => i.product.id !== action.payload.id);
+        setQuantity: (state, action: PayloadAction<{ id: number,quantity:number }>) => {
+            if(action.payload.quantity <= 0){
+                state.items= state.items.filter((i) => i.product.id !== action.payload.id);
                 return;
             }
             const found = state.items.find((i) => i.product.id === action.payload.id);
@@ -42,11 +41,20 @@ const cartSlice = createSlice({
                 found.quantity = action.payload.quantity;
             }
         },
-        clearQuantity: (state) => {
-            state.items = [];
+        removeFromCart: (state, action: PayloadAction<number>) => {
+            state.items =  state.items.filter((i) => i.product.id !== action.payload);
+        },
+        addToCartQuantity: (state, action: PayloadAction<{ product: Product, quantity: number }>) => {
+            const { product,quantity } = action.payload;
+            const found = state.items.find((i) => i.product.id === product.id);
+            if(found){
+                found.quantity = Math.min(found.quantity + quantity,product.stock);
+            }else{
+                state.items.push({ product, quantity: Math.min(quantity, product.stock) });
+            }
         }
     }
 });
 
-export const {addToCart, removeFromCart, setQuantity,clearQuantity } = cartSlice.actions;
+export const {addToCart,setQuantity,removeFromCart,addToCartQuantity } = cartSlice.actions;
 export default cartSlice.reducer;
