@@ -30,7 +30,7 @@ export default function Header() {
 
                     <NavLink to="/blog">Blog</NavLink>
                     <NavLink to="/lien-he">Liên hệ</NavLink>
-                    <NavLink to="/thanh-toan">Thanh toán</NavLink>
+                    <NavLink to="/thanh-toan">Đơn hàng</NavLink>
                 </nav>
 
                 <HeaderSearch />

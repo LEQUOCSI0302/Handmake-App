@@ -1,0 +1,110 @@
+{
+  "shippingFields": [
+    {
+      "id": "name",
+      "label": "Họ và tên",
+      "type": "text",
+      "placeholder": "Nhập họ và tên người nhận",
+      "autoComplete": "name"
+    },
+    {
+      "id": "phone",
+      "label": "Số điện thoại",
+      "type": "tel",
+      "placeholder": "Nhập số điện thoại",
+      "halfWidth": true,
+      "autoComplete": "tel"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "type": "email",
+      "placeholder": "Nhập địa chỉ email",
+      "halfWidth": true,
+      "autoComplete": "email"
+    },
+    {
+      "id": "address",
+      "label": "Địa chỉ nhận hàng",
+      "type": "text",
+      "placeholder": "Số nhà, tên đường, phường/xã, tỉnh/thành",
+      "autoComplete": "street-address"
+    },
+    {
+      "id": "note",
+      "label": "Ghi chú (tùy chọn)",
+      "type": "textarea",
+      "placeholder": "Ví dụ: Gọi trước khi giao hàng"
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "cash",
+      "label": "Tiền mặt khi nhận hàng",
+      "showCardFields": false
+    },
+    {
+      "id": "transfer",
+      "label": "Chuyển khoản ngân hàng",
+      "showCardFields": true
+    }
+  ],
+  "cardFields": [
+    {
+      "id": "bank",
+      "label": "Tên ngân hàng",
+      "type": "text",
+      "placeholder": "Tên ngân hàng phát hành thẻ",
+      "autoComplete": "off"
+    },
+    {
+      "id": "cardholder",
+      "label": "Tên chủ thẻ",
+      "type": "text",
+      "placeholder": "NGUYEN VAN A",
+      "autoComplete": "off"
+    },
+    {
+      "id": "cardNumber",
+      "label": "Số thẻ",
+      "type": "text",
+      "placeholder": "0000 0000 0000 0000",
+      "halfWidth": true,
+      "autoComplete": "off",
+      "numericKeyboard": true,
+      "maxLength": 23
+    },
+    {
+      "id": "expiry",
+      "label": "Ngày hết hạn",
+      "type": "text",
+      "placeholder": "MM/YY",
+      "halfWidth": true,
+      "autoComplete": "off",
+      "maxLength": 5
+    },
+    {
+      "id": "taxCode",
+      "label": "Mã số thuế (tùy chọn)",
+      "type": "text",
+      "placeholder": "Nhập mã số thuế",
+      "autoComplete": "off"
+    }
+  ],
+  "sampleItems": [
+    {
+      "id": 1,
+      "name": "Dây Treo Hình Mèo Nâu",
+      "image": "/images/ImagesProducts/1.jpg",
+      "quantity": 1,
+      "price": 180000
+    },
+    {
+      "id": 2,
+      "name": "Muỗng Gỗ Cán Cành Cây",
+      "image": "/images/ImagesProducts/2.jpg",
+      "quantity": 2,
+      "price": 190000
+    }
+  ]
+}

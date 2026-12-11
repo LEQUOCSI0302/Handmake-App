@@ -1,228 +1,418 @@
 .blog-detail-page {
-    min-height: 100vh;
-    padding: 64px 24px 120px;
-    background-color: #ffffff;
-    color: #3a2e26;
-    font-family: system-ui, -apple-system, sans-serif;
+    background: #faf7f1;
+    color: #362c25;
+    padding: 30px clamp(16px, 4vw, 64px) 80px;
+    font-family: Arial, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+/* Tiêu đề, nội dung và các ô nhập dùng Arial của trang. */
+.blog-detail-page .blog-detail-title,
+.blog-detail-page .blog-detail-content,
+.blog-detail-page .blog-detail-content p,
+.blog-detail-page .comments-title,
+.blog-detail-page button,
+.blog-detail-page input,
+.blog-detail-page textarea {
+    font-family: inherit;
 }
 
 .blog-detail-container {
-    max-width: 760px;
+    max-width: 1120px;
     margin: 0 auto;
 }
 
 .blog-detail-nav {
-    margin-bottom: 48px;
+    margin-bottom: 24px;
 }
 
-.blog-back-link {
+.blog-detail-page .blog-back-link,
+.blog-detail-page .blog-comment-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: #81614a;
-    font-size: 15px;
+    min-height: 44px;
+    color: #69452d;
     font-weight: 600;
     text-decoration: none;
-    transition: opacity 0.2s ease;
 }
 
-.blog-back-link:hover {
-    opacity: 0.7;
+.blog-detail-page .blog-back-link:hover,
+.blog-detail-page .blog-comment-link:hover {
+    text-decoration: underline;
 }
 
-.blog-detail-status {
-    text-align: center;
-    padding: 40px 0;
-    color: #9f815b;
-    font-size: 16px;
+/* Phần đầu bài viết */
+.blog-detail-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    border: 1px solid #d9cbb9;
+    background: #efe6d8;
 }
 
 .blog-detail-header {
-    text-align: center;
-    margin-bottom: 48px;
+    align-self: center;
+    padding: clamp(24px, 4.5vw, 64px);
 }
 
 .blog-detail-meta {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    color: #766456;
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #635245;
+    font-size: 14px;
 }
 
-.meta-divider {
-    color: #d2c5bc;
-    font-weight: 300;
+.blog-detail-author {
+    font-weight: 700;
 }
 
 .blog-detail-title {
-    font-size: 42px;
-    line-height: 1.25;
-    font-weight: 700;
-    color: #2c241f;
-    margin: 0;
+    margin: 20px 0 16px;
+    font-size: clamp(33px, 3.8vw, 58px);
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: normal;
+    text-wrap: balance;
+}
+
+.blog-detail-excerpt {
+    font-size: 17px;
+    line-height: 1.65;
+    color: #58483d;
+}
+
+.blog-comment-link {
+    margin-top: 18px;
+    border-bottom: 1px solid #a38469;
+    font-size: 14px;
 }
 
 .blog-detail-image {
-    width: 100%;
-    margin-bottom: -40px;
-    border-radius: 16px;
-    overflow: hidden;
     position: relative;
-    z-index: 1;
+    min-height: 320px;
 }
 
 .blog-detail-image img {
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    max-height: 520px;
+    height: 100%;
     object-fit: cover;
 }
 
-.blog-detail-content {
-    background-color: #fbf8f5;
-    border: 1px solid #f1e9e3;
-    border-radius: 16px;
-    padding: 80px 48px 48px;
-    position: relative;
-    z-index: 2;
-    box-shadow: 0 10px 40px rgba(129, 97, 74, 0.08);
-    font-size: 17px;
-    line-height: 1.9;
-    color: #45372e;
-    letter-spacing: 0.2px;
-    max-width: 640px;
-    margin: 0 auto;
-}
-
-.blog-detail-content p {
-    margin-bottom: 28px;
-    text-align: justify;
-}
-
-.blog-detail-content p:last-child {
-    margin-bottom: 0;
-}
-
-.blog-detail-content ::selection {
-    background-color: #9f815b;
-    color: #fff;
-}
-
+/* Nội dung bài viết */
+.blog-detail-content,
 .blog-comments-section {
-    max-width: 640px;
-    margin: 64px auto 0;
-    padding-top: 40px;
-    border-top: 1px solid #eae2dc;
+    max-width: 720px;
+    margin-inline: auto;
 }
 
-.comments-title {
-    font-size: 20px;
-    color: #2c241f;
-    margin: 0 0 24px;
+.blog-detail-content {
+    padding: clamp(32px, 5vw, 64px) 0;
+    font-size: 19px;
+    line-height: 1.8;
+    letter-spacing: normal;
+    word-spacing: normal;
+}
+
+.blog-detail-content p + p {
+    margin-top: 1.15em;
+}
+
+/* Form bình luận */
+.blog-comments-section {
+    border-top: 1px solid #cfbdab;
+    padding-top: 32px;
+    scroll-margin-top: 6rem;
+}
+
+.blog-detail-page .comments-title {
+    margin-bottom: 22px;
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.blog-detail-page .comments-title span {
+    color: #6c594a;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.blog-detail-page .comment-form {
+    display: grid;
+    gap: 8px;
+    padding: clamp(16px, 3vw, 28px);
+    margin-bottom: 30px;
+    background: #fffdf9;
+    border: 1px solid #dfd1bf;
+    border-radius: 12px;
+}
+
+.blog-detail-page .comment-form label {
+    font-size: 14px;
     font-weight: 600;
 }
 
-.comment-form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    margin-bottom: 40px;
+.blog-detail-page .comment-form label span {
+    color: #6b5a4c;
+    font-weight: 400;
 }
 
-.comment-input {
+.blog-detail-page .comment-name-input,
+.blog-detail-page .comment-input {
     width: 100%;
-    padding: 16px;
-    border: 1px solid #d2c5bc;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    resize: vertical;
-    background-color: #faf9f6;
-    color: #3a2e26;
-    transition: border-color 0.2s;
+    min-width: 0;
     box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #bba996;
+    border-radius: 6px;
+    background: #fff;
+    color: #362c25;
+    font-size: 16px;
+    line-height: 1.5;
 }
 
-.comment-input:focus {
-    outline: none;
-    border-color: #81614a;
+.blog-detail-page .comment-input {
+    resize: vertical;
 }
 
-.comment-input::placeholder {
-    color: #a4978e;
+.blog-detail-page .comment-name-input {
+    margin-bottom: 8px;
 }
 
-.comment-submit-btn {
+.blog-detail-page .comment-form button {
+    justify-self: end;
+    margin-top: 6px;
+}
+
+.blog-detail-page :focus-visible {
+    outline: 3px solid #855735;
+    outline-offset: 3px;
+}
+
+.blog-detail-page [role="alert"],
+.blog-detail-page [role="status"] {
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border-left: 3px solid currentColor;
+    background: #fffdf9;
+}
+
+.blog-detail-page [role="alert"],
+.blog-detail-status.error {
+    color: #892d20;
+}
+
+.blog-detail-page [role="status"] {
+    color: #36583b;
+}
+
+.blog-detail-status {
+    padding: 48px 0;
+}
+
+.blog-detail-page .comment-submit-btn {
     margin-top: 12px;
     padding: 10px 24px;
-    background-color: #81614a;
-    color: #ffffff;
     border: none;
     border-radius: 6px;
+    background: #81614a;
+    color: #fff;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s;
 }
 
-.comment-submit-btn:hover {
-    background-color: #6a4f3b;
+.blog-detail-page .comment-submit-btn:hover:enabled {
+    background: #6a4f3b;
 }
 
-.comments-empty {
-    text-align: center;
-    padding: 48px 0;
-    color: #9f815b;
+.blog-detail-page .comment-submit-btn.small {
+    margin-top: 0;
+    padding: 6px 16px;
+    font-size: 13px;
+}
+
+.blog-detail-page button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+/* Khi bài viết chưa có bình luận */
+.blog-detail-page .comments-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    padding: 48px 0;
+    text-align: center;
+    color: #9f815b;
 }
 
-.comments-empty svg {
-    color: #d2c5bc;
+.blog-detail-page .comments-empty svg {
     margin-bottom: 8px;
+    color: #d2c5bc;
 }
 
-.comments-empty p {
+.blog-detail-page .comments-empty p {
     margin: 0;
+    color: #766456;
     font-size: 17px;
     font-weight: 600;
-    color: #766456;
 }
 
-.comments-empty span {
-    font-size: 14px;
+.blog-detail-page .comments-empty span {
     color: #a4978e;
+    font-size: 14px;
 }
 
-@media (max-width: 768px) {
+/* Danh sách bình luận */
+.blog-detail-page .comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.blog-detail-page .comment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.blog-detail-page .comment-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #81614a;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.blog-detail-page .comment-avatar.small-avatar {
+    width: 32px;
+    height: 32px;
+    background: #9f815b;
+    font-size: 13px;
+}
+
+.blog-detail-page .comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.blog-detail-page .comment-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.blog-detail-page .comment-author {
+    color: #2c241f;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.blog-detail-page .comment-date {
+    color: #a4978e;
+    font-size: 13px;
+}
+
+.blog-detail-page .comment-content {
+    margin: 0 0 8px;
+    color: #45372e;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+/* Trả lời bình luận */
+.blog-detail-page .comment-reply-btn {
+    padding: 0;
+    border: none;
+    background: none;
+    color: #81614a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.blog-detail-page .comment-reply-btn:hover:enabled {
+    text-decoration: underline;
+}
+
+.blog-detail-page .comment-reply-form {
+    margin: 12px 0;
+}
+
+.blog-detail-page .reply-input {
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.blog-detail-page .reply-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.blog-detail-page .comment-cancel-btn {
+    padding: 6px 14px;
+    border: 1px solid #d2c5bc;
+    border-radius: 6px;
+    background: transparent;
+    color: #766456;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.blog-detail-page .comment-cancel-btn:hover:enabled {
+    background: #f5f0eb;
+}
+
+.blog-detail-page .replies-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+    padding-left: 16px;
+    border-left: 2px solid #eae2dc;
+}
+
+/* Điện thoại */
+@media (max-width: 700px) {
     .blog-detail-page {
-        padding: 40px 20px 80px;
+        padding-top: 12px;
     }
 
-    .blog-detail-title {
-        font-size: 32px;
+    .blog-detail-nav {
+        margin-bottom: 12px;
+    }
+
+    .blog-detail-hero {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .blog-detail-image {
-        margin-bottom: -30px;
+        min-height: 0;
+        aspect-ratio: 16 / 10;
     }
 
     .blog-detail-content {
-        padding: 60px 24px 32px;
-        font-size: 16px;
-        border-radius: 12px;
+        font-size: 18px;
     }
 
-    .blog-comments-section {
-        margin-top: 48px;
+    .blog-detail-page .replies-list {
+        padding-left: 10px;
     }
 }

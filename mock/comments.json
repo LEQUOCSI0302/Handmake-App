@@ -1,0 +1,130 @@
+[
+  {
+    "id": "1",
+    "postId": "1",
+    "ten": "Trần Anh",
+    "ngay": "2026-11-21T10:00:00Z",
+    "noiDung": "Bài viết rất chi tiết và hữu ích, mình đọc một mạch là hiểu ngay!",
+    "traLoi": [
+      {
+        "id": "1-1",
+        "ten": "Tác giả",
+        "ngay": "2026-11-21T14:30:00Z",
+        "noiDung": "Cảm ơn bạn đã theo dõi nhé!"
+      },
+      {
+        "id": "1-2",
+        "ten": "Minh Quân",
+        "ngay": "2026-11-21T16:15:00Z",
+        "noiDung": "Đồng ý, phần giải thích rất dễ tiếp thu cho người mới."
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "postId": "1",
+    "ten": "Nguyễn Thảo Vy",
+    "ngay": "2026-11-22T08:45:00Z",
+    "noiDung": "Cho mình hỏi phần ví dụ thứ 2 có áp dụng được cho dự án lớn không ạ?",
+    "traLoi": [
+      {
+        "id": "2-1",
+        "ten": "Tác giả",
+        "ngay": "2026-11-22T09:20:00Z",
+        "noiDung": "Áp dụng tốt nha bạn, nhưng nên tách nhỏ component ra để dễ bảo trì hơn."
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "postId": "1",
+    "ten": "Hoàng Nam",
+    "ngay": "2026-11-23T19:10:00Z",
+    "noiDung": "Lưu lại để cuối tuần ngồi thực hành thử. Cảm ơn admin nhiều!",
+    "traLoi": []
+  },
+  {
+    "id": "4",
+    "postId": "2",
+    "ten": "Lê Quốc Bảo",
+    "ngay": "2026-11-20T11:30:00Z",
+    "noiDung": "Góc nhìn này khá mới, trước giờ mình toàn làm theo cách cũ nên hơi mất thời gian.",
+    "traLoi": [
+      {
+        "id": "4-1",
+        "ten": "Phạm Thu Hà",
+        "ngay": "2026-11-20T13:05:00Z",
+        "noiDung": "Mình cũng vậy, đổi sang cách này thấy gọn hơn hẳn."
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "postId": "2",
+    "ten": "Đặng Minh Khôi",
+    "ngay": "2026-11-24T07:50:00Z",
+    "noiDung": "Mong tác giả sớm ra thêm phần 2 phân tích sâu hơn về chủ đề này.",
+    "traLoi": []
+  },
+  {
+    "id": "6",
+    "postId": "3",
+    "ten": "Vũ Ngọc Lan",
+    "ngay": "2026-11-19T15:40:00Z",
+    "noiDung": "Ảnh minh họa đẹp và bố cục trình bày rất thoáng, đọc không bị mỏi mắt.",
+    "traLoi": [
+      {
+        "id": "6-1",
+        "ten": "Tác giả",
+        "ngay": "2026-11-19T18:00:00Z",
+        "noiDung": "Cảm ơn lời khen của bạn nhiều lắm!"
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "postId": "3",
+    "ten": "Bùi Tiến Dũng",
+    "ngay": "2026-11-25T21:12:00Z",
+    "noiDung": "Mình làm theo từng bước trong bài và đã chạy thành công ngay lần đầu.",
+    "traLoi": []
+  },
+  {
+    "id": "8",
+    "postId": "4",
+    "ten": "Đỗ Khánh Linh",
+    "ngay": "2026-11-26T10:05:00Z",
+    "noiDung": "Bài viết đúng cái mình đang tìm cả buổi sáng nay, cứu tinh thực sự!",
+    "traLoi": [
+      {
+        "id": "8-1",
+        "ten": "Trần Anh",
+        "ngay": "2026-11-26T11:00:00Z",
+        "noiDung": "Haha mình cũng vừa fix xong lỗi nhờ đọc bài này."
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "postId": "5",
+    "ten": "Phan Hải Đăng",
+    "ngay": "2026-11-27T14:25:00Z",
+    "noiDung": "Có thể chia sẻ thêm nguồn tài liệu tham khảo ở cuối bài được không bạn?",
+    "traLoi": [
+      {
+        "id": "9-1",
+        "ten": "Tác giả",
+        "ngay": "2026-11-27T15:10:00Z",
+        "noiDung": "Mình sẽ cập nhật thêm mục tài liệu tham khảo vào tối nay nhé."
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "postId": "5",
+    "ten": "Ngô Thanh Tâm",
+    "ngay": "2026-11-28T09:00:00Z",
+    "noiDung": "Nội dung chất lượng, ngắn gọn và đi thẳng vào trọng tâm.",
+    "traLoi": []
+  }
+]
