@@ -206,6 +206,46 @@
     color: var(--red);
 }
 
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 40px;
+}
+
+.pagination-item {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--latte);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--cocoa);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pagination-item:hover {
+    background: var(--cream);
+}
+
+.pagination-item.active {
+    border-color: var(--cocoa);
+    background: var(--cocoa);
+    color: var(--white);
+}
+
+.pagination-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-item:disabled:hover {
+    background: var(--white);
+}
+
 @media (max-width: 1100px) {
     .product-page-grid {
         grid-template-columns: repeat(2, 1fr);
