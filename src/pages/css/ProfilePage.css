@@ -1,0 +1,123 @@
+.profile-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 16px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* Cột trái là  avatar và đăng xuất */
+.profile-left {
+    background: var(--white);
+    border: 1px solid var(--latte);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+}
+
+.profile-avatar-box {
+    cursor: pointer;
+    display: inline-block;
+}
+
+.profile-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-avatar-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--latte);
+    color: var(--cocoa);
+    font-size: 56px;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+.profile-avatar-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--toffee);
+    font-weight: bold;
+}
+
+.profile-email {
+    color: var(--text-gray);
+    margin: 4px 0 16px;
+}
+
+.profile-logout {
+    width: 100%;
+    padding: 10px;
+    background: none;
+    border: 1px solid var(--red);
+    color: var(--red);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Cột phải là thông tin và đổi mật khẩu */
+.profile-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile-card {
+    background: var(--white);
+    border: 1px solid var(--latte);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.profile-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.profile-card input {
+    padding: 10px;
+    border: 1px solid var(--latte);
+    border-radius: 8px;
+}
+
+.profile-card input:disabled {
+    background: var(--cream);
+    color: var(--text-gray);
+}
+
+.profile-save {
+    background: var(--toffee);
+    color: var(--white);
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.profile-error {
+    color: var(--red);
+}
+
+.profile-ok {
+    color: var(--cocoa);
+    font-weight: bold;
+}
+
+@media (max-width: 720px) {
+    .profile-page {
+        grid-template-columns: 1fr;
+    }
+}
