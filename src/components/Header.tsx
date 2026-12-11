@@ -2,16 +2,17 @@ import "./css/header.css";
 import { Link, NavLink } from "react-router-dom";
 import useScroll from "./useScroll";
 import HeaderSearch from "./HeaderSearch";
+import {useAppSelector} from "../store/hooks";
 
 export default function Header() {
     const daCuon = useScroll(30);
-
+    const user = useAppSelector((state) => state.auth.user);
     return (
         <header className={`header${daCuon ? " header-scrolled" : ""}`}>
             <div className="header-container">
                 {/* Logo */}
                 <Link to="/" className="header-logo">
-                    <img src="/images/logo.png" alt="logo-Handmake" />
+                    <img src="/images/logo.jpg" alt="logo-Handmake" />
                 </Link>
 
                 {/* Menu */}
@@ -50,11 +51,12 @@ export default function Header() {
                         />
                     </Link>
 
-                    <Link to="/tai-khoan" aria-label="Tài khoản">
-                        <i
-                            className="fa-solid fa-user"
-                            aria-hidden="true"
-                        />
+                    <Link to={user ? "/ho-so" : "/tai-khoan"} aria-label="Tài khoản">
+                        {user?.avatar ? (
+                            <img src={user.avatar} alt="Ảnh đại diện" className="header-avatar" />
+                        ) : (
+                            <i className="fa-solid fa-user" aria-hidden="true" />
+                        )}
                     </Link>
                 </div>
             </div>

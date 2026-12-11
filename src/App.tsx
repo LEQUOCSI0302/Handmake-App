@@ -19,6 +19,7 @@ import BlogDetailPage from "./pages/Blog/BlogDetailPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage";
 import CartPage from "./pages/cart/CartPage.tsx";
 import WishlistPage from "./pages/whistlist/WishlistPage.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
 function App() {
     return (
         <div className="app">
@@ -41,6 +42,7 @@ function App() {
                 <Route path="/gio-hang" element={<CartPage />} />
                 <Route path="/thanh-toan" element={<OrdersPage />} />
                 <Route path="/thanh-toan/moi" element={<CheckoutPage />} />
+                <Route path="/ho-so" element={<ProfilePage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
 
