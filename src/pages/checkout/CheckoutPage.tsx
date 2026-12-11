@@ -122,9 +122,18 @@ export default function CheckoutPage() {
                     byte => byte.toString(16).padStart(2, "0")).join("");
                 pending.current = { signature, requestId };
             }
+            const card = payment === "transfer" ? {
+                bank: fields.get("bank"), cardholder: fields.get("cardholder"),
+                cardNumber: fields.get("cardNumber"), expiry: fields.get("expiry")
+            } : undefined;
             const result = await checkoutApi<CheckoutOrder>("orders", {
-                ...payload, requestId: pending.current.requestId
+                ...payload, card, requestId: pending.current.requestId
             }, token);
+            if (payment === "vnpay" && result?.orderId && result.status === "pending_payment" && result.paymentUrl) {
+                localStorage.setItem("handmake-vnpay:" + result.orderId, token);
+                window.location.assign(result.paymentUrl);
+                return;
+            }
             if (!result?.orderId || result.status !== "pending_processing" ||
                 !result.createdAt || !Array.isArray(result.items) || !result.items.length || result.total !== total) {
                 throw new Error("Chưa nhận được xác nhận lưu đơn. Vui lòng thử lại.");

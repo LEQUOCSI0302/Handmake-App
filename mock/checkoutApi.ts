@@ -1,3 +1,5 @@
+import { sandboxConfig, paymentUrl, verifiedNotification } from './vnpay.ts'
+import testCards from './test-cards.json' with { type: 'json' }
 import form from './checkout-form.json' with { type: 'json' }
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -12,6 +14,7 @@ interface SavedOrder {
   fingerprint: string
   receipt: { orderId: string; status: string; createdAt: string; total: number }
   items: (Line & { name: string; price: number; subtotal: number })[]
+  transactionNo?: string
   payment: string
 }
 
@@ -19,9 +22,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
+function matchesTestCard(card: unknown): boolean {
+  if (!isRecord(card)) return false
+  function label(value: unknown) {
+    return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toUpperCase() : ''
+  }
+  const number = typeof card.cardNumber === 'string' ? card.cardNumber.replace(/[ -]/g, '') : ''
+  return testCards.some(sample =>
+    label(card.bank) === label(sample.bank) && label(card.cardholder) === label(sample.cardholder) &&
+    number === sample.cardNumber && label(card.expiry) === sample.expiry)
+}
+
 class InvalidOrder extends Error {}
 
 export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handmake-demo', 'orders')) {
+  const config = sandboxConfig(join(mockDir, '..'))
+  const ipn = '/api/checkout/vnpay/ipn'
   const ordersFile = join(mockDir, 'orders.json')
   const previousFile = join(mockDir, '..', 'data', 'orders.json')
   type Entry = SavedOrder & { owner: string; requestId: string }
@@ -34,14 +50,49 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
     }
     return Array.from(records.values())
   }
+  function withOrders<T>(action: (rows: Entry[], save: () => void) => T): T {
+    const lock = ordersFile + '.lock'
+    mkdirSync(lock)
+    const temporary = join(mockDir, 'orders-' + randomUUID() + '.tmp')
+    try {
+      const rows = readOrders()
+      return action(rows, () => {
+        writeFileSync(temporary, JSON.stringify(rows, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+        renameSync(temporary, ordersFile)
+      })
+    } finally {
+      if (existsSync(temporary)) unlinkSync(temporary)
+      rmdirSync(lock)
+    }
+  }
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const path = req.url?.split('?')[0]
-    if (!['/api/checkout/form', '/api/checkout/quote', '/api/checkout/orders'].includes(path ?? '')) return next()
+    if (![ipn, '/api/checkout/form', '/api/checkout/quote', '/api/checkout/orders'].includes(path ?? '')) return next()
     function send(status: number, body: unknown) {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify(body))
     }
     try {
+      if (path === ipn) {
+        if (req.method !== 'GET') return send(405, { RspCode: '99', Message: 'GET required' })
+        const query = new URL(req.url!, 'http://localhost').searchParams
+        const reply = (RspCode: string, Message: string) => send(200, { RspCode, Message })
+        if (!config || !verifiedNotification(query, config)) return reply('97', 'Invalid signature')
+        return withOrders((rows, save) => {
+          const order = rows.find(row => row.payment === 'vnpay' && row.receipt.orderId === query.get('vnp_TxnRef'))
+          if (!order) return reply('01', 'Order not found')
+          if (query.get('vnp_Amount') !== String(order.receipt.total * 100)) return reply('04', 'Invalid amount')
+          if (order.receipt.status !== 'pending_payment') return reply('02', 'Order already confirmed')
+          const response = query.get('vnp_ResponseCode')
+          const status = query.get('vnp_TransactionStatus')
+          if (!response || !status) return reply('99', 'Missing payment status')
+          order.receipt.status = response === '00' && status === '00' ? 'pending_processing'
+            : response === '24' ? 'payment_cancelled' : 'payment_failed'
+          order.transactionNo = query.get('vnp_TransactionNo') ?? undefined
+          save()
+          return reply('00', 'Confirm Success')
+        })
+      }
       if (path === '/api/checkout/form') {
         if (req.method !== 'GET') return send(405, { message: 'Hãy dùng GET.' })
         return send(200, { shippingFields: form.shippingFields, paymentMethods: form.paymentMethods, cardFields: form.cardFields })
@@ -92,6 +143,7 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email)) throw new InvalidOrder('Email chưa hợp lệ.')
       const payment = data.payment
       if (!form.paymentMethods.some(method => method.id === payment)) throw new InvalidOrder('Phương thức thanh toán chưa hợp lệ.')
+      if (payment === 'transfer' && !matchesTestCard(data.card)) throw new InvalidOrder('Thẻ không hợp lệ.')
       const taxCode = data.payment === 'transfer' && typeof data.taxCode === 'string' ? data.taxCode.trim() : ''
       const ids = new Set<number>()
       const requested = data.items.map((line: unknown): Line => {
@@ -104,9 +156,16 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       if (creating && (typeof key !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(key))) throw new InvalidOrder('Thiếu mã yêu cầu đặt hàng.')
       const fingerprint = createHash('sha256').update(JSON.stringify([requested, shipping, data.payment, taxCode, data.expectedTotal])).digest('hex')
       const file = creating ? join(historyDir, key + '.json') : ''
+      function publicReceipt(order: SavedOrder) {
+        const receipt = order.receipt
+        const url = config && order.payment === 'vnpay' && receipt.status === 'pending_payment'
+          ? paymentUrl(config, receipt.orderId, receipt.total, req.socket.remoteAddress ?? '127.0.0.1', receipt.createdAt)
+          : undefined
+        return { ...receipt, items: order.items, payment: order.payment, paymentUrl: url }
+      }
       function replayOrder(stored: SavedOrder) {
         if (stored.fingerprint !== fingerprint) return send(409, { message: 'Mã yêu cầu đã được sử dụng.' })
-        return send(200, { ...stored.receipt, items: stored.items, payment: stored.payment })
+        return send(200, publicReceipt(stored))
       }
       if (creating) {
         if (existsSync(file)) return replayOrder(JSON.parse(readFileSync(file, 'utf8')))
@@ -122,30 +181,18 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       const total = items.reduce((sum, line) => sum + line.subtotal, 0)
       if (!creating) return send(200, { items, total, requestId: randomUUID() })
       if (total !== data.expectedTotal) return send(409, { message: 'Giá đã thay đổi. Hãy quay lại để tính tổng mới.' })
-      const receipt = { orderId: randomUUID(), status: 'pending_processing', createdAt: new Date().toISOString(), total }
-      const lock = ordersFile + '.lock'
-      try {
-        mkdirSync(lock)
-      } catch (error) {
-        if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
-          return send(503, { message: 'Tệp đơn hàng đang được ghi. Vui lòng thử lại.' })
-        }
-        throw error
-      }
-      const temporary = join(mockDir, 'orders-' + randomUUID() + '.tmp')
-      try {
-        const rows = readOrders()
+      if (payment === 'vnpay' && !config) return send(503, { message: 'Chưa cấu hình VNPAY Sandbox trong .env.' })
+      const receipt = { orderId: randomUUID().replaceAll('-', ''), status: payment === 'vnpay' ? 'pending_payment' : 'pending_processing', createdAt: new Date().toISOString(), total }
+      return withOrders((rows, save) => {
         const stored = rows.find(row => row.owner === owner && row.requestId === key)
         if (stored) return replayOrder(stored)
         const order = { owner, requestId: key, fingerprint, receipt, shipping, taxCode, payment: String(payment), items }
-        writeFileSync(temporary, JSON.stringify([...rows, order], null, 2) + '\n', { flag: 'wx', mode: 0o600 })
-        renameSync(temporary, ordersFile)
-      } finally {
-        if (existsSync(temporary)) unlinkSync(temporary)
-        rmdirSync(lock)
-      }
-      return send(201, { ...receipt, items, payment })
+        rows.push(order)
+        save()
+        return send(201, publicReceipt(order))
+      })
     } catch (error) {
+      if (path === ipn) return send(200, { RspCode: '99', Message: 'Please retry' })
       return error instanceof InvalidOrder ? send(400, { message: error.message }) : send(500, { message: 'Không thể xử lý đơn hàng. Vui lòng thử lại.' })
     }
   }

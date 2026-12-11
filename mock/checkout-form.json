@@ -47,6 +47,11 @@
       "id": "transfer",
       "label": "Chuyển khoản ngân hàng",
       "showCardFields": true
+    },
+    {
+      "id": "vnpay",
+      "label": "VNPAY Sandbox",
+      "showCardFields": false
     }
   ],
   "cardFields": [

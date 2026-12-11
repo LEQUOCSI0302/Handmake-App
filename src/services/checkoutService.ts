@@ -2,6 +2,8 @@ export interface CheckoutOrder {
     orderId: string;
     createdAt: string;
     status: string;
+    payment?: string;
+    paymentUrl?: string;
     total: number;
     items: { id: number; name: string; quantity: number; subtotal: number }[];
 }
