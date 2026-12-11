@@ -1,0 +1,72 @@
+[
+  {
+    "code": "HANDMAKE10",
+    "title": "Giảm 10% toàn sàn, tối đa 100.000đ",
+    "type": "percent",
+    "value": 10,
+    "maxDiscount": 100000,
+    "minOrder": 300000,
+    "category": null,
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "GIAM50K",
+    "title": "Giảm 50.000đ cho đơn từ 500.000đ",
+    "type": "amount",
+    "value": 50000,
+    "maxDiscount": null,
+    "minOrder": 500000,
+    "category": null,
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "TUONG20",
+    "title": "Giảm 20% tượng động vật gỗ, tối đa 150.000đ",
+    "type": "percent",
+    "value": 20,
+    "maxDiscount": 150000,
+    "minOrder": 400000,
+    "category": "Tượng động vật gỗ",
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "DEN15",
+    "title": "Giảm 15% đèn trang trí gỗ, tối đa 120.000đ",
+    "type": "percent",
+    "value": 15,
+    "maxDiscount": 120000,
+    "minOrder": 350000,
+    "category": "Đèn trang trí gỗ",
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "TRANH10",
+    "title": "Giảm 10% tranh trang trí, tối đa 80.000đ",
+    "type": "percent",
+    "value": 10,
+    "maxDiscount": 80000,
+    "minOrder": 250000,
+    "category": "Tranh trang trí",
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "THIA15",
+    "title": "Giảm 15% thìa muỗng gỗ, tối đa 60.000đ",
+    "type": "percent",
+    "value": 15,
+    "maxDiscount": 60000,
+    "minOrder": 150000,
+    "category": "Thìa muỗng gỗ",
+    "expiresAt": "2027-01-31"
+  },
+  {
+    "code": "HETHAN10",
+    "title": "Giảm 10% toàn sàn (đợt cũ)",
+    "type": "percent",
+    "value": 10,
+    "maxDiscount": 50000,
+    "minOrder": 0,
+    "category": null,
+    "expiresAt": "2026-11-30"
+  }
+]

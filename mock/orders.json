@@ -91,5 +91,61 @@
         "subtotal": 160000
       }
     ]
+  },
+  {
+    "owner": "a1d419108b1b9efdf086b9ca0221eb3980a785973d3137fb7cf5aa712b4505b4",
+    "requestId": "bcb3e6dec968e91358f59120b79927e4",
+    "fingerprint": "0807df993a844206a6aa04e3ea6cdc649813371e99b9bf68225640d54a053812",
+    "receipt": {
+      "orderId": "97eb109b-f57a-47ea-a996-dd10b2b47f2b",
+      "status": "pending_processing",
+      "createdAt": "2026-12-11T18:12:44.132Z",
+      "total": 1025000,
+      "voucherCode": "GIAM50K",
+      "discount": 50000
+    },
+    "shipping": {
+      "name": "Lê Quốc SIx",
+      "phone": "0353586372",
+      "email": "lequocsi@gmail.com",
+      "address": "ds",
+      "note": "ds"
+    },
+    "taxCode": "",
+    "payment": "cash",
+    "items": [
+      {
+        "id": 3,
+        "name": "Mô Hình Thuyền Que Gỗ",
+        "category": "Mô hình gỗ",
+        "quantity": 2,
+        "price": 160000,
+        "subtotal": 320000
+      },
+      {
+        "id": 5,
+        "name": "Móc Treo Tường Dãy Nhà Sắc Màu",
+        "category": "Móc treo gỗ",
+        "quantity": 2,
+        "price": 150000,
+        "subtotal": 300000
+      },
+      {
+        "id": 6,
+        "name": "Kệ Gỗ Để Bàn Nhiều Ngăn",
+        "category": "Đồ dùng bàn làm việc",
+        "quantity": 1,
+        "price": 135000,
+        "subtotal": 135000
+      },
+      {
+        "id": 10,
+        "name": "Tượng Dê Gỗ Mini",
+        "category": "Tượng động vật gỗ",
+        "quantity": 1,
+        "price": 320000,
+        "subtotal": 320000
+      }
+    ]
   }
 ]
