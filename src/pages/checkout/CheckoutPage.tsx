@@ -1,4 +1,4 @@
-import { checkoutApi, orderHistoryToken } from "../../services/checkoutService";
+import { checkoutApi, orderHistoryToken, type CheckoutOrder } from "../../services/checkoutService";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
@@ -16,11 +16,6 @@ interface Config {
     paymentMethods: { id: string; label: string; showCardFields: boolean }[];
     cardFields: Field[];
 }
-interface Line { id: number; quantity: number }
-interface Payload { items: Line[]; shipping: Record<string, string>; payment: string; taxCode: string }
-interface Quote { items: (Line & { name: string; subtotal: number })[]; total: number; requestId: string }
-interface Receipt { orderId: string; total: number }
-
 type Values = Record<string, string>;
 
 function validateShipping(values: Values): Values {
@@ -79,7 +74,7 @@ export default function CheckoutPage() {
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const lock = useRef(false);
-    const [review, setReview] = useState<{ quote: Quote; payload: Payload }>();
+    const pending = useRef<{ signature: string; requestId: string } | null>(null);
     const userId = useAppSelector(state => state.auth.user?.id);
     const navigate = useNavigate();
     const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
@@ -106,35 +101,36 @@ export default function CheckoutPage() {
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (lock.current || !cart.length || !config) return;
-        if (!review) {
-            setAttempted(true);
-            const invalid = Object.keys(validateShipping(draft))[0];
-            if (invalid) {
-                document.getElementById("checkout-" + invalid)?.focus();
-                return;
-            }
+        setAttempted(true);
+        const invalid = Object.keys(validateShipping(draft))[0];
+        if (invalid) {
+            document.getElementById("checkout-" + invalid)?.focus();
+            return;
         }
         const fields = new FormData(event.currentTarget);
         lock.current = true;
         setBusy(true);
         setError("");
         try {
-            if (review) {
-                if (JSON.stringify(lines) !== JSON.stringify(review.payload.items)) {
-                    setReview(undefined);
-                    throw new Error("Giỏ hàng đã thay đổi. Vui lòng kiểm tra lại.");
-                }
-                const result = await checkoutApi<Receipt>("orders", { ...review.payload,
-                    expectedTotal: review.quote.total, requestId: review.quote.requestId }, orderHistoryToken(userId));
-                dispatch(consumeOrder(review.payload.items));
-                navigate("/thanh-toan", { replace: true, state: { placedOrder: result.orderId } });
-            } else {
-                const shipping = Object.fromEntries(config.shippingFields.map(field =>
-                    [field.id, (draft[field.id] ?? "").trim()]));
-                const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim() };
-                const quote = await checkoutApi<Quote>("quote", payload);
-                setReview({ quote, payload });
+            const shipping = Object.fromEntries(config.shippingFields.map(field =>
+                [field.id, (draft[field.id] ?? "").trim()]));
+            const token = orderHistoryToken(userId);
+            const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim(), expectedTotal: total };
+            const signature = JSON.stringify([token, payload]);
+            if (pending.current?.signature !== signature) {
+                const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                    byte => byte.toString(16).padStart(2, "0")).join("");
+                pending.current = { signature, requestId };
             }
+            const result = await checkoutApi<CheckoutOrder>("orders", {
+                ...payload, requestId: pending.current.requestId
+            }, token);
+            if (!result?.orderId || result.status !== "pending_processing" ||
+                !result.createdAt || !Array.isArray(result.items) || !result.items.length || result.total !== total) {
+                throw new Error("Chưa nhận được xác nhận lưu đơn. Vui lòng thử lại.");
+            }
+            dispatch(consumeOrder(lines));
+            navigate("/thanh-toan", { replace: true, state: { confirmedOrder: result, owner: userId ?? "guest" } });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Gửi yêu cầu thất bại. Vui lòng thử lại.");
         } finally {
@@ -144,7 +140,7 @@ export default function CheckoutPage() {
     }
 
     return <main className="checkout"><div className="checkout-inner">
-        <h1>{review ? "Xác nhận đặt hàng" : "Thanh toán"}</h1>
+        <h1>Thanh toán</h1>
         {connectionError && <div role="alert">
             <p>Đang dùng biểu mẫu có sẵn. {connectionError}</p>
             <button type="button" onClick={() => setAttempt(n => n + 1)}>Kiểm tra lại API</button>
@@ -154,7 +150,7 @@ export default function CheckoutPage() {
 
         : <form className="checkout-columns" onSubmit={submit} noValidate>
             <section className="checkout-panel">
-                <fieldset disabled={busy || !!review} hidden={!!review}>
+                <fieldset disabled={busy}>
                     <legend>Thông tin nhận hàng</legend><Fields fields={config.shippingFields} values={draft} errors={errors}
                         onChange={(id, value) => setDraft(current => ({ ...current, [id]: value }))} />
                     <fieldset><legend>Phương thức thanh toán</legend>
@@ -166,23 +162,16 @@ export default function CheckoutPage() {
                         <legend>Thông tin thẻ mẫu</legend><Fields fields={config.cardFields} />
                     </fieldset>}
                 </fieldset>
-                {review && <><h2>Thông tin nhận hàng</h2>
-                    {config.shippingFields.filter(field => review.payload.shipping[field.id]).map(field =>
-                        <p key={field.id}>{field.label}: {review.payload.shipping[field.id]}</p>)}
-                    <p>Phương thức: {method?.label}</p>
-                    {review.payload.taxCode && <p>Mã số thuế: {review.payload.taxCode}</p>}
-                    <button type="button" disabled={busy} onClick={() => { setReview(undefined); setError(""); }}>Sửa thông tin</button></>}
             </section>
             <section className="checkout-panel checkout-summary">
                 <h2>Đơn hàng của anh/chị</h2>
-                <ul>{cart.map(({ product, quantity }) => {
-                    const line = review?.quote.items.find(item => item.id === product.id);
-                    return <li key={product.id}><img src={product.image} alt="" />
-                        <div><strong>{line?.name ?? product.name}</strong><small>Số lượng: {line?.quantity ?? quantity}</small></div>
-                        <span>{formatPrice(line?.subtotal ?? quantity * product.price)}</span></li>;
-                })}</ul>
-                <div className="checkout-total"><strong>Tổng thanh toán</strong><strong>{formatPrice(review?.quote.total ?? total)}</strong></div>
-                <button className="checkout-primary" disabled={busy} type="submit">{busy ? "Đang xử lý…" : review ? "Xác nhận đặt hàng" : "Tiếp tục xác nhận"}</button>
+                <ul>{cart.map(({ product, quantity }) => (
+                    <li key={product.id}><img src={product.image} alt="" />
+                        <div><strong>{product.name}</strong><small>Số lượng: {quantity}</small></div>
+                        <span>{formatPrice(quantity * product.price)}</span></li>
+                ))}</ul>
+                <div className="checkout-total"><strong>Tổng thanh toán</strong><strong>{formatPrice(total)}</strong></div>
+                <button className="checkout-primary" disabled={busy} type="submit">{busy ? "Đang xử lý…" : "Xác nhận thanh toán"}</button>
             </section>
         </form>}
     </div></main>;

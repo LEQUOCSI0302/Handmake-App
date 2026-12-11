@@ -1,17 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { checkoutApi, orderHistoryToken } from "../../services/checkoutService";
+import { checkoutApi, orderHistoryToken, type CheckoutOrder } from "../../services/checkoutService";
 import { useAppSelector } from "../../store/hooks";
 import { formatPrice } from "../../utils/formatPrice";
 import "../css/CheckoutPage.css";
-
-interface Order {
-    orderId: string;
-    createdAt: string;
-    status: string;
-    total: number;
-    items: { id: number; name: string; quantity: number; subtotal: number }[];
-}
 
 export default function OrdersPage() {
     const userId = useAppSelector(state => state.auth.user?.id);
@@ -19,17 +11,25 @@ export default function OrdersPage() {
 }
 
 function OrderList({ userId }: { userId?: number }) {
-    const [orders, setOrders] = useState<Order[]>();
+    const [orders, setOrders] = useState<CheckoutOrder[]>();
     const [error, setError] = useState("");
     const [attempt, setAttempt] = useState(0);
     const hasCart = useAppSelector(state => state.cart.items.length > 0);
     const location = useLocation();
+    const confirmed: CheckoutOrder | undefined = location.state?.owner === (userId ?? "guest")
+        ? location.state.confirmedOrder
+        : undefined;
+    const visibleOrders = confirmed && !orders?.some(row => row.orderId === confirmed.orderId)
+        ? [confirmed, ...(orders ?? [])]
+        : orders;
+
     useEffect(() => {
         let active = true;
         async function load() {
             setError("");
             try {
-                const rows = await checkoutApi<Order[]>("orders", undefined, orderHistoryToken(userId));
+                const rows = await checkoutApi<CheckoutOrder[]>("orders", undefined, orderHistoryToken(userId));
+                if (!Array.isArray(rows)) throw new Error("Danh sách đơn hàng sai định dạng.");
                 if (active) setOrders(rows);
             } catch (err) {
                 if (active) setError(err instanceof Error ? err.message : "Không tải được đơn hàng.");
@@ -37,15 +37,15 @@ function OrderList({ userId }: { userId?: number }) {
         }
         void load();
         return () => { active = false; };
-    }, [attempt, userId]);
+    }, [attempt, userId, confirmed?.orderId]);
 
     return <main className="checkout"><div className="checkout-inner">
         <h1>Đơn hàng của tôi</h1>
-        {orders?.some(order => order.orderId === location.state?.placedOrder) &&
+        {confirmed &&
             <p role="status">Đặt hàng thành công. Đơn mới đang chờ xử lý.</p>}
         {error ? <p role="alert">{error} <button onClick={() => setAttempt(n => n + 1)}>Thử lại</button></p>
-            : !orders ? <p>Đang tải đơn hàng…</p> : !orders.length && <p>Anh/chị chưa có đơn hàng.</p>}
-        {orders?.map(order => <article className="checkout-panel checkout-summary order-record" key={order.orderId}>
+            : !visibleOrders ? <p>Đang tải đơn hàng…</p> : !visibleOrders.length && <p>Anh/chị chưa có đơn hàng.</p>}
+        {visibleOrders?.map(order => <article className="checkout-panel checkout-summary order-record" key={order.orderId}>
             <div className="checkout-summary-heading">
                 <h2>Đơn {order.orderId}</h2>
                 <strong>{order.status === "pending_processing" ? "Đang chờ xử lý" : order.status}</strong>

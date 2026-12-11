@@ -1,3 +1,11 @@
+export interface CheckoutOrder {
+    orderId: string;
+    createdAt: string;
+    status: string;
+    total: number;
+    items: { id: number; name: string; quantity: number; subtotal: number }[];
+}
+
 export async function checkoutApi<T>(path: string, body?: object, historyToken?: string): Promise<T> {
     const endpoint = import.meta.env.BASE_URL + "api/checkout/" + path;
     const options: RequestInit = {

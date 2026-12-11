@@ -1,6 +1,6 @@
 import form from './checkout-form.json' with { type: 'json' }
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, linkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -22,6 +22,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 class InvalidOrder extends Error {}
 
 export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handmake-demo', 'orders')) {
+  const ordersFile = join(mockDir, 'orders.json')
+  const previousFile = join(mockDir, '..', 'data', 'orders.json')
+  type Entry = SavedOrder & { owner: string; requestId: string }
+  function readOrders(): Entry[] {
+    const records = new Map<string, Entry>()
+    for (const file of [previousFile, ordersFile]) {
+      if (!existsSync(file)) continue
+      const rows: Entry[] = JSON.parse(readFileSync(file, 'utf8'))
+      for (const row of rows) records.set(row.receipt.orderId, row)
+    }
+    return Array.from(records.values())
+  }
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const path = req.url?.split('?')[0]
     if (!['/api/checkout/form', '/api/checkout/quote', '/api/checkout/orders'].includes(path ?? '')) return next()
@@ -35,18 +47,23 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
         return send(200, { shippingFields: form.shippingFields, paymentMethods: form.paymentMethods, cardFields: form.cardFields })
       }
       let historyDir = ''
+      let owner = ''
       if (path === '/api/checkout/orders') {
         const token = req.headers['x-order-history']
         if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) {
           return send(401, { message: 'Thiếu mã truy cập danh sách đơn.' })
         }
-        historyDir = join(orderDir, createHash('sha256').update(token).digest('hex'))
+        owner = createHash('sha256').update(token).digest('hex')
+        historyDir = join(orderDir, owner)
         if (req.method === 'GET') {
-          if (!existsSync(historyDir)) return send(200, [])
-          const orders = readdirSync(historyDir).filter(name => name.endsWith('.json')).map(name => {
+          const legacyFiles = existsSync(historyDir) ? readdirSync(historyDir) : []
+          const orders = legacyFiles.filter(name => name.endsWith('.json')).map(name => {
             const order: SavedOrder = JSON.parse(readFileSync(join(historyDir, name), 'utf8'))
             return { ...order.receipt, items: order.items, payment: order.payment }
           })
+          for (const order of readOrders().filter(row => row.owner === owner)) {
+            orders.push({ ...order.receipt, items: order.items, payment: order.payment })
+          }
           orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           return send(200, orders)
         }
@@ -87,12 +104,15 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       if (creating && (typeof key !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(key))) throw new InvalidOrder('Thiếu mã yêu cầu đặt hàng.')
       const fingerprint = createHash('sha256').update(JSON.stringify([requested, shipping, data.payment, taxCode, data.expectedTotal])).digest('hex')
       const file = creating ? join(historyDir, key + '.json') : ''
-      function replayOrder() {
-        const stored: SavedOrder = JSON.parse(readFileSync(file, 'utf8'))
+      function replayOrder(stored: SavedOrder) {
         if (stored.fingerprint !== fingerprint) return send(409, { message: 'Mã yêu cầu đã được sử dụng.' })
-        return send(200, stored.receipt)
+        return send(200, { ...stored.receipt, items: stored.items, payment: stored.payment })
       }
-      if (creating && existsSync(file)) return replayOrder()
+      if (creating) {
+        if (existsSync(file)) return replayOrder(JSON.parse(readFileSync(file, 'utf8')))
+        const stored = readOrders().find(row => row.owner === owner && row.requestId === key)
+        if (stored) return replayOrder(stored)
+      }
       const products: Product[] = JSON.parse(readFileSync(join(mockDir, 'products.json'), 'utf8'))
       const items = requested.map(({id, quantity}) => {
         const product = products.find(p => p.id === id)
@@ -103,18 +123,28 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       if (!creating) return send(200, { items, total, requestId: randomUUID() })
       if (total !== data.expectedTotal) return send(409, { message: 'Giá đã thay đổi. Hãy quay lại để tính tổng mới.' })
       const receipt = { orderId: randomUUID(), status: 'pending_processing', createdAt: new Date().toISOString(), total }
-      mkdirSync(historyDir, { recursive: true, mode: 0o700 })
-      const temporary = join(historyDir, randomUUID() + '.tmp')
-      writeFileSync(temporary, JSON.stringify({ fingerprint, receipt, shipping, taxCode, payment: data.payment, items }), { flag: 'wx', mode: 0o600 })
+      const lock = ordersFile + '.lock'
       try {
-        linkSync(temporary, file)
+        mkdirSync(lock)
       } catch (error) {
-        if (error instanceof Error && 'code' in error && error.code === 'EEXIST') return replayOrder()
+        if (error instanceof Error && 'code' in error && error.code === 'EEXIST') {
+          return send(503, { message: 'Tệp đơn hàng đang được ghi. Vui lòng thử lại.' })
+        }
         throw error
-      } finally {
-        unlinkSync(temporary)
       }
-      return send(201, receipt)
+      const temporary = join(mockDir, 'orders-' + randomUUID() + '.tmp')
+      try {
+        const rows = readOrders()
+        const stored = rows.find(row => row.owner === owner && row.requestId === key)
+        if (stored) return replayOrder(stored)
+        const order = { owner, requestId: key, fingerprint, receipt, shipping, taxCode, payment: String(payment), items }
+        writeFileSync(temporary, JSON.stringify([...rows, order], null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+        renameSync(temporary, ordersFile)
+      } finally {
+        if (existsSync(temporary)) unlinkSync(temporary)
+        rmdirSync(lock)
+      }
+      return send(201, { ...receipt, items, payment })
     } catch (error) {
       return error instanceof InvalidOrder ? send(400, { message: error.message }) : send(500, { message: 'Không thể xử lý đơn hàng. Vui lòng thử lại.' })
     }

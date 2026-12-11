@@ -224,6 +224,37 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "fe07ea8d-b24a-4f1d-b4a5-2698035f2bae",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "orders",
+      "responses": [
+        {
+          "uuid": "fc082b49-5ee3-41a1-9091-89ebc9966298",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "FILE",
+          "filePath": "./orders.json",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -254,6 +285,10 @@
     {
       "type": "route",
       "uuid": "20187a68-4905-4062-b264-e67c18120491"
+    },
+    {
+      "type": "route",
+      "uuid": "fe07ea8d-b24a-4f1d-b4a5-2698035f2bae"
     }
   ],
   "proxyMode": false,
