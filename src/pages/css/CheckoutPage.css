@@ -284,3 +284,72 @@
 .checkout-field [aria-invalid="true"] {
     border-color: #912e20;
 }
+.checkout-voucher {
+    margin: 16px 0;
+}
+
+.checkout-voucher-bar {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: var(--cream);
+    border: 1px dashed var(--toffee);
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: bold;
+    color: var(--cocoa);
+}
+
+.checkout-summary .checkout-voucher-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.checkout-summary .checkout-voucher-list li {
+    display: block;
+    padding: 0;
+    border-top: 0;
+}
+
+.checkout-voucher-item {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    background: var(--white);
+    border: 1px solid var(--latte);
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+}
+
+.checkout-voucher-item.is-selected {
+    border-color: var(--toffee);
+    background: var(--cream);
+}
+
+.checkout-voucher-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.checkout-discount {
+    display: flex;
+    justify-content: space-between;
+    color: var(--red);
+    font-weight: bold;
+    margin-bottom: 8px;
+}

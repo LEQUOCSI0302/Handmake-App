@@ -6,11 +6,24 @@ import { join } from 'node:path'
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 
-interface Product { id: number; name: string; stock: number; price: number }
+interface Product {
+  id: number
+  name: string
+  stock: number
+  price: number
+  category: string
+}
 interface Line { id: number; quantity: number }
 interface SavedOrder {
   fingerprint: string
-  receipt: { orderId: string; status: string; createdAt: string; total: number }
+  receipt: {
+    orderId: string
+    status: string
+    createdAt: string
+    total: number
+    voucherCode?: string
+    discount?: number
+  }
   items: (Line & { name: string; price: number; subtotal: number })[]
   payment: string
 }
@@ -36,7 +49,7 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
   }
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const path = req.url?.split('?')[0]
-    if (!['/api/checkout/form', '/api/checkout/quote', '/api/checkout/orders'].includes(path ?? '')) return next()
+    if (!['/api/checkout/form', '/api/checkout/quote', '/api/checkout/orders', '/api/checkout/vouchers'].includes(path ?? '')) return next()
     function send(status: number, body: unknown) {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify(body))
@@ -45,6 +58,11 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       if (path === '/api/checkout/form') {
         if (req.method !== 'GET') return send(405, { message: 'Hãy dùng GET.' })
         return send(200, { shippingFields: form.shippingFields, paymentMethods: form.paymentMethods, cardFields: form.cardFields })
+      }
+      if (path === '/api/checkout/vouchers') {
+        if (req.method !== 'GET') return send(405, { message: 'Hãy dùng GET.' })
+        const vouchersFile = join(mockDir, 'vouchers.json')
+        return send(200, existsSync(vouchersFile) ? JSON.parse(readFileSync(vouchersFile, 'utf8')) : [])
       }
       let historyDir = ''
       let owner = ''
@@ -117,12 +135,30 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
       const items = requested.map(({id, quantity}) => {
         const product = products.find(p => p.id === id)
         if (!product || quantity > product.stock) throw new InvalidOrder('Sản phẩm đã hết hoặc số lượng vượt tồn kho. Vui lòng kiểm tra giỏ hàng.')
-        return { id, name: product.name, quantity, price: product.price, subtotal: product.price * quantity }
+        return { id, name: product.name, category: product.category, quantity, price: product.price, subtotal: product.price * quantity }
       })
-      const total = items.reduce((sum, line) => sum + line.subtotal, 0)
+      const subtotal = items.reduce((sum, line) => sum + line.subtotal, 0)
+      let discount = 0
+      const voucherCode = typeof data.voucherCode === 'string' ? data.voucherCode.trim() : ''
+      if (voucherCode) {
+        const vouchersFile = join(mockDir, 'vouchers.json')
+        const vouchers = existsSync(vouchersFile) ? JSON.parse(readFileSync(vouchersFile, 'utf8')) : []
+        const voucher = vouchers.find((v: any) => v.code === voucherCode)
+        if (!voucher) throw new InvalidOrder('Voucher không tồn tại.')
+        if (voucher.expiresAt < new Date().toISOString().slice(0, 10)) throw new InvalidOrder('Voucher đã hết hạn.')
+        if (subtotal < voucher.minOrder) throw new InvalidOrder('Đơn hàng chưa đủ điều kiện dùng voucher.')
+        const base = voucher.category
+            ? items.filter(line => line.category === voucher.category).reduce((sum, line) => sum + line.subtotal, 0)
+            : subtotal
+        if (base <= 0) throw new InvalidOrder('Voucher không áp dụng cho sản phẩm trong đơn.')
+        discount = voucher.type === 'percent'
+            ? Math.min(Math.floor(base * voucher.value / 100), voucher.maxDiscount ?? Infinity)
+            : Math.min(voucher.value, base)
+      }
+      const total = subtotal - discount
       if (!creating) return send(200, { items, total, requestId: randomUUID() })
       if (total !== data.expectedTotal) return send(409, { message: 'Giá đã thay đổi. Hãy quay lại để tính tổng mới.' })
-      const receipt = { orderId: randomUUID(), status: 'pending_processing', createdAt: new Date().toISOString(), total }
+      const receipt = { orderId: randomUUID(), status: 'pending_processing', createdAt: new Date().toISOString(), total, ...(voucherCode ? { voucherCode, discount } : {}) }
       const lock = ordersFile + '.lock'
       try {
         mkdirSync(lock)

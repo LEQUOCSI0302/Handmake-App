@@ -44,7 +44,10 @@ function  CartPage(){
                 ))}
             </ul>
             <p className="cart-total">Tổng cộng: <strong>{formatPrice(total)}</strong></p>
-            <Link to="/thanh-toan/moi">Tiến hành thanh toán</Link> · <Link to="/san-pham">Tiếp tục mua sắm</Link>
+            <div className="cart-actions">
+                <Link to="/san-pham" className="cart-continue-btn">Tiếp tục mua sắm</Link>
+                <Link to="/thanh-toan/moi" className="cart-checkout-btn">Tiến hành thanh toán</Link>
+            </div>
         </main>
     )
 }

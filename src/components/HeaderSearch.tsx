@@ -94,11 +94,6 @@ export default function HeaderSearch() {
                             <p className="header-search-title">Sản phẩm gợi ý</p>
 
                             {goiY.slice(0, SO_GOI_Y).map((p) => {
-                                let giamGia = 0;
-                                if (p.oldPrice) {
-                                    giamGia = Math.round((1 - p.price / p.oldPrice) * 100);
-                                }
-
                                 return (
                                     <Link
                                         key={p.id}
@@ -118,10 +113,6 @@ export default function HeaderSearch() {
                                         <div className="header-search-info">
                                             <span className="header-search-name">{p.name}</span>
                                             <span className="header-search-price">
-                                                {giamGia > 0 && (
-                                                    <span className="header-search-sale">-{giamGia}%</span>
-                                                )}
-                                                {p.oldPrice ? <s>{formatPrice(p.oldPrice)}</s> : null}
                                                 <b>{formatPrice(p.price)}</b>
                                             </span>
                                         </div>
