@@ -16,6 +16,16 @@ interface Config {
     paymentMethods: { id: string; label: string; showCardFields: boolean }[];
     cardFields: Field[];
 }
+interface Voucher {
+    code: string;
+    title: string;
+    type: "percent" | "amount";
+    value: number;
+    maxDiscount: number | null;
+    minOrder: number;
+    category: string | null;
+    expiresAt: string;
+}
 type Values = Record<string, string>;
 
 function validateShipping(values: Values): Values {
@@ -78,9 +88,39 @@ export default function CheckoutPage() {
     const userId = useAppSelector(state => state.auth.user?.id);
     const navigate = useNavigate();
     const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
-    const total = cart.reduce((sum, item) => sum + item.quantity * item.product.price, 0);
-    const method = config?.paymentMethods.find(option => option.id === payment);
+    const subtotal = cart.reduce((sum, item) => sum + item.quantity * item.product.price, 0);
+    const [vouchers, setVouchers] = useState<Voucher[]>([]);
+    const [moVoucher, setMoVoucher] = useState(false);
+    const [voucherChon, setVoucherChon] = useState("");
+    function tinhGiam(v: Voucher): number {
+        const base = v.category
+            ? cart.filter(i => i.product.category === v.category)
+                .reduce((s, i) => s + i.quantity * i.product.price, 0)
+            : subtotal;
+        if (base <= 0) return 0;
+        if (v.type === "percent") {
+            const giam = Math.floor(base * v.value / 100);
+            return v.maxDiscount ? Math.min(giam, v.maxDiscount) : giam;
+        }
+        return Math.min(v.value, base);
+    }
 
+    function lyDoKhongDung(v: Voucher): string {
+        if (v.expiresAt < new Date().toISOString().slice(0, 10)) return "Đã hết hạn";
+        if (subtotal < v.minOrder) return `Đơn từ ${formatPrice(v.minOrder)}`;
+        if (v.category && tinhGiam(v) === 0) return `Chỉ áp dụng cho ${v.category}`;
+        return "";
+    }
+
+    const voucher = vouchers.find(v => v.code === voucherChon);
+    const discount = voucher && !lyDoKhongDung(voucher) ? tinhGiam(voucher) : 0;
+    const total = subtotal - discount;
+    const method = config?.paymentMethods.find(option => option.id === payment);
+    useEffect(() => {
+        checkoutApi<Voucher[]>("vouchers")
+            .then(setVouchers)
+            .catch(() => setVouchers([]));
+    }, []);
     useEffect(() => {
         let active = true;
         setConnectionError("");
@@ -97,7 +137,6 @@ export default function CheckoutPage() {
         });
         return () => { active = false; };
     }, [attempt]);
-
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (lock.current || !cart.length || !config) return;
@@ -115,7 +154,7 @@ export default function CheckoutPage() {
             const shipping = Object.fromEntries(config.shippingFields.map(field =>
                 [field.id, (draft[field.id] ?? "").trim()]));
             const token = orderHistoryToken(userId);
-            const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim(), expectedTotal: total };
+            const payload = { items: lines, shipping, payment, taxCode: String(fields.get("taxCode") ?? "").trim(), expectedTotal: total, voucherCode: discount > 0 ? voucherChon : "" };
             const signature = JSON.stringify([token, payload]);
             if (pending.current?.signature !== signature) {
                 const requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -179,6 +218,46 @@ export default function CheckoutPage() {
                         <div><strong>{product.name}</strong><small>Số lượng: {quantity}</small></div>
                         <span>{formatPrice(quantity * product.price)}</span></li>
                 ))}</ul>
+                <div className="checkout-voucher">
+                    <button type="button" className="checkout-voucher-bar"
+                            onClick={() => setMoVoucher(!moVoucher)}>
+        <span>
+            <i className="fa-solid fa-ticket" aria-hidden="true"></i> Voucher
+        </span>
+                        <span>
+            {voucher && discount > 0
+                ? `${voucher.code} (−${formatPrice(discount)})`
+                : "Chọn voucher"}
+        </span>
+                    </button>
+                    {moVoucher && (
+                        <ul className="checkout-voucher-list">
+                            {vouchers.map(v => {
+                                const lyDo = lyDoKhongDung(v);
+                                return (
+                                    <li key={v.code}>
+                                        <button type="button" disabled={!!lyDo}
+                                                className={voucherChon === v.code
+                                                    ? "checkout-voucher-item is-selected"
+                                                    : "checkout-voucher-item"}
+                                                onClick={() => setVoucherChon(
+                                                    voucherChon === v.code ? "" : v.code)}>
+                                            <strong>{v.code}</strong>
+                                            <span>{v.title}</span>
+                                            <small>{lyDo || `Hạn dùng: ${v.expiresAt}`}</small>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </div>
+                {discount > 0 && (
+                    <div className="checkout-discount">
+                        <span>Giảm voucher {voucher?.code}</span>
+                        <span>−{formatPrice(discount)}</span>
+                    </div>
+                )}
                 <div className="checkout-total"><strong>Tổng thanh toán</strong><strong>{formatPrice(total)}</strong></div>
                 <button className="checkout-primary" disabled={busy} type="submit">{busy ? "Đang xử lý…" : "Xác nhận thanh toán"}</button>
             </section>

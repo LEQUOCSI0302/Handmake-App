@@ -9,6 +9,7 @@ import AboutPage from "./pages/AboutPage";
 import HomePage from "./pages/HomePage.tsx";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ProductListPage from "./pages/ProductListPage";
 import PolicyPage from "./pages/PolicyPage";
 import ContactPage from "./pages/contact/ContactPage.tsx";
@@ -18,6 +19,7 @@ import BlogDetailPage from "./pages/Blog/BlogDetailPage.tsx";
 import NotFoundPage from "./pages/NotFoundPage";
 import CartPage from "./pages/cart/CartPage.tsx";
 import WishlistPage from "./pages/whistlist/WishlistPage.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
 function App() {
     return (
         <div className="app">
@@ -28,6 +30,7 @@ function App() {
                 <Route path="/gioi-thieu" element={<AboutPage />} />
                 <Route path="/tai-khoan" element={<LoginPage />} />
                 <Route path="/dang-ky" element={<RegisterPage />} />
+                <Route path="/quen-mat-khau" element={<ForgotPasswordPage />} />
                 <Route path="/san-pham" element={<ProductListPage />} />
                 <Route path="/san-pham/:id" element={<ProductDetailPage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
@@ -39,6 +42,7 @@ function App() {
                 <Route path="/gio-hang" element={<CartPage />} />
                 <Route path="/thanh-toan" element={<OrdersPage />} />
                 <Route path="/thanh-toan/moi" element={<CheckoutPage />} />
+                <Route path="/ho-so" element={<ProfilePage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Routes>
 

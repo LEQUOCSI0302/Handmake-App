@@ -20,10 +20,6 @@ export default function ProductCard({ product }: ProductCardProps) {
     const quantityInCart = useAppSelector((state) => state.cart.items.find((i) => i.product.id ===  product.id)?.quantity ?? 0);
     const [isBlock, setIsBlock] = useState(false);
     const isFavorite = useAppSelector((state) => state.wishlist.items.some((p) => p.id === product.id));
-    let giamGia = 0;
-    if (product.oldPrice) {
-        giamGia = Math.round((1 - product.price / product.oldPrice) * 100);
-    }
 
     function themVaoGio() {
         if(quantityInCart >= product.stock){
@@ -49,7 +45,6 @@ export default function ProductCard({ product }: ProductCardProps) {
                         }
                     }}
                 />
-                {giamGia > 0 && <span className="product-card-sale">-{giamGia}%</span>}
             </Link>
 
             <div className="product-card-body">
@@ -67,11 +62,6 @@ export default function ProductCard({ product }: ProductCardProps) {
                         <span className="product-card-price">
                             {formatPrice(product.price)}
                         </span>
-                        {product.oldPrice ? (
-                            <span className="product-card-old-price">
-                                {formatPrice(product.oldPrice)}
-                            </span>
-                        ) : null}
                     </div>
 
                     <div className="product-card-actions">

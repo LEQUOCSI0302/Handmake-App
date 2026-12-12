@@ -8,6 +8,7 @@ import "./css/ProductListPage.css";
 
 const TAT_CA = "Tất cả";
 const MAC_DINH = "mac-dinh";
+const SO_MOI_TRANG = 12;
 
 export default function ProductListPage() {
     const [products, setProducts] = useState<Product[]>([]);
@@ -50,6 +51,23 @@ export default function ProductListPage() {
         sanPhamHienThi.sort((a, b) => b.price - a.price);
     }
 
+    const tongSoTrang = Math.max(1, Math.ceil(sanPhamHienThi.length / SO_MOI_TRANG));
+    let trangHienTai = Number(searchParams.get("trang")) || 1;
+    if (trangHienTai < 1) {
+        trangHienTai = 1;
+    }
+    if (trangHienTai > tongSoTrang) {
+        trangHienTai = tongSoTrang;
+    }
+
+    const viTriDau = (trangHienTai - 1) * SO_MOI_TRANG;
+    const sanPhamTrangNay = sanPhamHienThi.slice(viTriDau, viTriDau + SO_MOI_TRANG);
+
+    const cacTrang: number[] = [];
+    for (let i = 1; i <= tongSoTrang; i++) {
+        cacTrang.push(i);
+    }
+
     function doiThamSo(ten: string, giaTri: string, giaTriMacDinh: string) {
         const thamSoMoi = new URLSearchParams(searchParams);
         if (giaTri === giaTriMacDinh) {
@@ -57,7 +75,15 @@ export default function ProductListPage() {
         } else {
             thamSoMoi.set(ten, giaTri);
         }
+        if (ten !== "trang") {
+            thamSoMoi.delete("trang");
+        }
         setSearchParams(thamSoMoi, { replace: ten === "tim" });
+    }
+
+    function chuyenTrang(trang: number) {
+        doiThamSo("trang", String(trang), "1");
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function timKiem(giaTri: string) {
@@ -112,7 +138,9 @@ export default function ProductListPage() {
                         <div className="product-main">
                             <div className="product-toolbar">
                                 <p className="product-page-count">
-                                    Hiển thị {sanPhamHienThi.length} sản phẩm
+                                    {sanPhamHienThi.length === 0
+                                        ? "Hiển thị 0 sản phẩm"
+                                        : `Hiển thị ${viTriDau + 1}–${viTriDau + sanPhamTrangNay.length} trên ${sanPhamHienThi.length} sản phẩm`}
                                 </p>
 
                                 <div className="product-search">
@@ -159,10 +187,50 @@ export default function ProductListPage() {
                                 </p>
                             ) : (
                                 <div className="product-page-grid">
-                                    {sanPhamHienThi.map((product) => (
+                                    {sanPhamTrangNay.map((product) => (
                                         <ProductCard key={product.id} product={product} />
                                     ))}
                                 </div>
+                            )}
+
+                            {tongSoTrang > 1 && (
+                                <nav className="pagination" aria-label="Phân trang">
+                                    <button
+                                        type="button"
+                                        className="pagination-item"
+                                        onClick={() => chuyenTrang(trangHienTai - 1)}
+                                        disabled={trangHienTai === 1}
+                                        aria-label="Trang trước"
+                                    >
+                                        <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                                    </button>
+
+                                    {cacTrang.map((trang) => (
+                                        <button
+                                            key={trang}
+                                            type="button"
+                                            className={
+                                                trang === trangHienTai
+                                                    ? "pagination-item active"
+                                                    : "pagination-item"
+                                            }
+                                            onClick={() => chuyenTrang(trang)}
+                                            aria-current={trang === trangHienTai ? "page" : undefined}
+                                        >
+                                            {trang}
+                                        </button>
+                                    ))}
+
+                                    <button
+                                        type="button"
+                                        className="pagination-item"
+                                        onClick={() => chuyenTrang(trangHienTai + 1)}
+                                        disabled={trangHienTai === tongSoTrang}
+                                        aria-label="Trang sau"
+                                    >
+                                        <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                                    </button>
+                                </nav>
                             )}
                         </div>
                     </div>

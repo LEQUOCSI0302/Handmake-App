@@ -48,7 +48,7 @@ function AboutPage() {
 
                     <img
                         className="about-image"
-                        src="https://placehold.co/600x400/d0bca1/81614a?text=Handmake"
+                        src="/images/aboutme.jpg"
                         alt="Xưởng làm đồ gỗ của Handmake"
                     />
                 </div>
