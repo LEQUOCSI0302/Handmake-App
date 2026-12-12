@@ -8,6 +8,10 @@ const handler = checkoutApi(fileURLToPath(new URL('../mock/', import.meta.url)))
 const server = createServer((req, res) => {
   const origin = req.headers.origin
   const allowed = !origin || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
+  if (req.method === 'GET' && req.url?.split('?')[0] === '/api/checkout/vnpay/ipn') {
+    void handler(req, res, () => res.writeHead(404).end())
+    return
+  }
   if (req.headers.host !== host + ':' + port || !allowed) {
     res.writeHead(403).end()
     return

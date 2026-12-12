@@ -1,0 +1,81 @@
+.order-record .track-order {
+    background: #71513e;
+    color: #fff;
+    border: 1px solid #71513e;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font: 600 15px Arial, sans-serif;
+    cursor: pointer;
+}
+
+.order-record .track-order:hover,
+.order-record .track-order[aria-expanded="true"] {
+    background: #533923;
+}
+
+.order-record .order-tracking {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: #fffaf3;
+    color: #372e28;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.order-record .order-tracking p {
+    margin: 4px 0;
+}
+
+.order-record .order-tracking b {
+    display: inline-block;
+    min-width: 115px;
+}
+
+.order-record .payment-done {
+    color: #28573b;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.orders-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.orders-heading h1 {
+    margin: 0;
+}
+
+.orders-heading .orders-continue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background: #71513e;
+    color: #fff;
+    font: 600 16px/1.4 Arial, sans-serif;
+    text-decoration: none;
+}
+
+.orders-heading .orders-continue:hover {
+    background: #533923;
+}
+
+.orders-heading .orders-continue:focus-visible {
+    outline: 3px solid #855735;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .orders-heading .orders-continue {
+        width: 100%;
+    }
+}
