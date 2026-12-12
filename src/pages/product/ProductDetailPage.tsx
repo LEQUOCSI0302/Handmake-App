@@ -1,5 +1,5 @@
 import {Link, useParams} from "react-router-dom";
-import {type FormEvent, use, useEffect, useState} from "react";
+import {type FormEvent, useEffect, useState} from "react";
 import type {Product} from "../../types/product.ts";
 import {formatPrice} from "../../utils/formatPrice.ts";
 import {getProductById, getProducts, getReviews, type Reviews} from "../../services/productService.ts";
