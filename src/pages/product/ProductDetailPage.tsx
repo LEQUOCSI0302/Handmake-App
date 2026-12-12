@@ -32,6 +32,8 @@ function ProductDetailPage() {
     const dispatch = useAppDispatch();
     const [add, setAdd] = useState(false);
     const isFavorite = useAppSelector((state) => state.wishlist.items.some((p) => p.id === product?.id));
+    const daMuaSanPham = useAppSelector((state) => state.auth.user) !== null &&
+        (JSON.parse(localStorage.getItem("handmake-purchased") ?? "[]") as number[]).includes(productId);
     function addCart(){
         if(!product){
             return;
@@ -214,7 +216,11 @@ function ProductDetailPage() {
                             )
                         }
 
-
+                        {!daMuaSanPham ? (
+                            <p className="product-detail-no-review">
+                                Bạn cần mua sản phẩm này trước khi đánh giá.
+                            </p>
+                        ) : (
                         <form className = "product-detail-review-form" onSubmit={guiDanhGia}>
                             <h3>Viết đánh giá của bạn</h3>
                             <div className = "product-detail-review-rate">
@@ -228,7 +234,7 @@ function ProductDetailPage() {
                             <input placeholder="Email của bạn" value={email} onChange={(e) => setEmail(e.target.value)}/>
                             <textarea placeholder="Nhận xét của bạn về sản phẩm" rows={3} value={content} onChange={(e) => setContent(e.target.value)}/>
                             <button className ="product-detail-review-submit" type="submit">Gửi đánh giá</button>
-                        </form>
+                        </form>)}
                     </div>
                 )}
 

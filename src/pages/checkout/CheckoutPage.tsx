@@ -2,7 +2,7 @@ import { useVouchers } from "../../hooks/useVouchers";
 import { checkVoucher } from "../../utils/voucher";
 import VoucherBox from "./VoucherBox";
 import { checkoutApi, orderHistoryToken } from "../../services/checkoutService";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect,useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { consumeOrder, selectCartTotal } from "../../store/cartSlice";
@@ -11,7 +11,6 @@ import { useCheckoutForm } from "../../hooks/useCheckoutForm";
 import CheckoutFields from "./CheckoutFields";
 import { validateShipping } from "../../utils/validateShipping";
 import type { CheckoutOrder, Values } from "../../types/checkout";
-
 import "../css/CheckoutPage.css";
 
 export default function CheckoutPage() {
@@ -27,6 +26,14 @@ export default function CheckoutPage() {
     const pending = useRef<{ signature: string; requestId: string } | null>(null);
     const userId = useAppSelector(state => state.auth.user?.id);
     const navigate = useNavigate();
+    useEffect(() => {
+        if (!userId) {
+            navigate("/tai-khoan", {
+                replace: true,
+                state: { from: "/thanh-toan/moi" }
+            });
+        }
+    }, [userId, navigate]);
     const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
     const subtotal = useAppSelector(selectCartTotal);
     const voucherApi = useVouchers();
@@ -93,6 +100,15 @@ export default function CheckoutPage() {
                 throw new Error("Chưa nhận được xác nhận lưu đơn. Vui lòng thử lại.");
             }
             if (payment === "vnpay") localStorage.removeItem("handmake-vnpay:" + result.orderId);
+            const daMua: number[] = JSON.parse(
+                localStorage.getItem("handmake-purchased") ?? "[]"
+            );
+            lines.forEach((line) => {
+                if (!daMua.includes(line.id)) {
+                    daMua.push(line.id);
+                }
+            });
+            localStorage.setItem("handmake-purchased", JSON.stringify(daMua));
             dispatch(consumeOrder(lines));
             navigate("/thanh-toan", { replace: true, state: { confirmedOrder: result, owner: userId ?? "guest" } });
         } catch (err) {

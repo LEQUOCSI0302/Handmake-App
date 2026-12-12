@@ -46,7 +46,6 @@ export function checkVoucher(code: string, vouchers: Voucher[], items: Item[], n
 
 // Dùng cùng một API cho danh sách trên web và bước tính tiền ở máy chủ.
 export async function fetchVouchers(baseUrl: string): Promise<Voucher[]> {
-    if (!baseUrl) throw new Error("Thiếu VITE_API_BASE_URL.");
     const url = baseUrl.replace(/\/+$/, "") + "/vouchers";
     const response = await fetch(url, {
         cache: "no-store",

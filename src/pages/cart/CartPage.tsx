@@ -33,6 +33,11 @@ function  CartPage(){
                             <p>{formatPrice(i.product.price)}</p>
                         </div>
                         <div className ="cart-item-qty">
+                            {i.quantity >= i.product.stock && (
+                                <p className="cart-stock-note">
+                                    Đã đạt số lượng tối đa còn trong kho ({i.product.stock} sản phẩm).
+                                </p>
+                            )}
                             <button type = "button" aria-label="Giảm số lượng" onClick={() => dispatch(setQuantity({id: i.product.id, quantity: i.quantity - 1}))}>-</button>
                             <span>{i.quantity}</span>
                             <button type="button" aria-label="Tăng số lượng" disabled={i.quantity >= i.product.stock} onClick={() => dispatch(setQuantity({id: i.product.id,quantity: i.quantity +1}))}>+</button>
@@ -45,7 +50,9 @@ function  CartPage(){
             </ul>
             <p className="cart-total">Tổng cộng: <strong>{formatPrice(total)}</strong></p>
             <div className="cart-actions">
-                <Link to="/san-pham" className="cart-continue-btn">Tiếp tục mua sắm</Link>
+                <Link to="/san-pham" className="cart-continue-btn" onClick={() => window.scrollTo({ top: 0 })}>
+                    Tiếp tục mua sắm
+                </Link>
                 <Link to="/thanh-toan/moi" className="cart-checkout-btn">Tiến hành thanh toán</Link>
             </div>
         </main>
