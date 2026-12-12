@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getPostById } from "../../services/postService.ts";
+import { getPostById } from "../../services/postService";
 import {
     getCommentsByPostId,
     createComment,
     addReplyToComment,
     type BinhLuan,
     type TraLoi
-} from "../../services/commentService.ts";
-import type { Post } from "../../types/post.ts";
+} from "../../services/commentService";
+import type { Post } from "../../types/post";
 import "../css/BlogDetailPage.css";
 
 export default function BlogDetailPage() {
@@ -141,7 +141,10 @@ function BlogDetail({ id }: { id?: string }) {
                             fill="currentColor"
                             viewBox="0 0 16 16"
                         >
-                            <path fillRule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z" />
+                            <path
+                                fillRule="evenodd"
+                                d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"
+                            />
                         </svg>
                         Tất cả bài viết
                     </Link>
@@ -200,7 +203,12 @@ function BlogDetail({ id }: { id?: string }) {
                             </div>
                         </article>
 
-                        <section className="blog-comments-section" id="binh-luan" aria-labelledby="comments-heading" tabIndex={-1}>
+                        <section
+                            className="blog-comments-section"
+                            id="binh-luan"
+                            aria-labelledby="comments-heading"
+                            tabIndex={-1}
+                        >
                             <h2 id="comments-heading" className="comments-title">Bình luận <span>({danhSachBinhLuan.length})</span></h2>
 
                             {loiTaiBinhLuan && <p role="alert">Không tải được danh sách bình luận. Vui lòng tải lại trang.</p>}
@@ -208,7 +216,8 @@ function BlogDetail({ id }: { id?: string }) {
                             {loiBinhLuan && <p role="alert">{loiBinhLuan}</p>}
                             <form className="comment-form" onSubmit={xuLyGuiBinhLuan}>
                                 <label htmlFor="comment-name">Tên hiển thị <span>(tùy chọn)</span></label>
-                                <input id="comment-name"
+                                <input
+                                    id="comment-name"
                                     type="text"
                                     className="comment-name-input"
                                     placeholder="Khách"
@@ -216,7 +225,8 @@ function BlogDetail({ id }: { id?: string }) {
                                     onChange={(e) => setTenNguoiBinhLuan(e.target.value)}
                                 />
                                 <label htmlFor="comment-text">Nội dung bình luận</label>
-                                <textarea id="comment-text"
+                                <textarea
+                                    id="comment-text"
                                     disabled={dangGui}
                                     className="comment-input"
                                     placeholder="Chia sẻ suy nghĩ của bạn về bài viết..."
@@ -224,12 +234,22 @@ function BlogDetail({ id }: { id?: string }) {
                                     onChange={(e) => setBinhLuanMoi(e.target.value)}
                                     rows={3}
                                 />
-                                <button type="submit" disabled={dangGui || !binhLuanMoi.trim()} className="comment-submit-btn">Gửi bình luận</button>
+                                <button
+                                    type="submit"
+                                    disabled={dangGui || !binhLuanMoi.trim()}
+                                    className="comment-submit-btn"
+                                >Gửi bình luận</button>
                             </form>
 
                             {danhSachBinhLuan.length === 0 ? !loiTaiBinhLuan && (
                                 <div className="comments-empty">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="48"
+                                        height="48"
+                                        fill="currentColor"
+                                        viewBox="0 0 16 16"
+                                    >
                                         <path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c1.395-.323 2.247-.697 2.634-.893a1 1 0 0 1 .71-.074A8 8 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.2.032-.352-.176-.273-.362a10 10 0 0 0 .244-.637l.003-.01c.248-.72.35-1.548.31-2.31a7 7 0 0 1-2.2-4.609c0-3.866 3.582-7 8-7s8 3.134 8 7-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.52.263-1.639.742-3.468 1.105" />
                                     </svg>
                                     <p>Hiện tại chưa có bình luận nào.</p>
@@ -246,8 +266,8 @@ function BlogDetail({ id }: { id?: string }) {
                                                 <div className="comment-header">
                                                     <span className="comment-author">{bl.ten}</span>
                                                     <span className="comment-date">
-                                                        {new Date(bl.ngay).toLocaleDateString("vi-VN")}
-                                                    </span>
+                                                {new Date(bl.ngay).toLocaleDateString("vi-VN")}
+                                            </span>
                                                 </div>
                                                 <p className="comment-content">{bl.noiDung}</p>
 
@@ -265,18 +285,27 @@ function BlogDetail({ id }: { id?: string }) {
 
                                                 {idDangTraLoi === bl.id && (
                                                     <form className="comment-reply-form" onSubmit={(e) => xuLyGuiTraLoi(e, bl)}>
-                                                        <textarea
-                                                            disabled={dangGui}
-                                                            className="comment-input reply-input"
-                                                            aria-label={`Trả lời ${bl.ten}`}
-                                                            placeholder={`Trả lời ${bl.ten}...`}
-                                                            value={noiDungTraLoi}
-                                                            onChange={(e) => setNoiDungTraLoi(e.target.value)}
-                                                            rows={2}
-                                                        />
+                                            <textarea
+                                                disabled={dangGui}
+                                                className="comment-input reply-input"
+                                                aria-label={`Trả lời ${bl.ten}`}
+                                                placeholder={`Trả lời ${bl.ten}...`}
+                                                value={noiDungTraLoi}
+                                                onChange={(e) => setNoiDungTraLoi(e.target.value)}
+                                                rows={2}
+                                            />
                                                         <div className="reply-actions">
-                                                            <button type="button" disabled={dangGui} className="comment-cancel-btn" onClick={() => setIdDangTraLoi(null)}>Hủy</button>
-                                                            <button type="submit" disabled={dangGui || !noiDungTraLoi.trim()} className="comment-submit-btn small">Gửi</button>
+                                                            <button
+                                                                type="button"
+                                                                disabled={dangGui}
+                                                                className="comment-cancel-btn"
+                                                                onClick={() => setIdDangTraLoi(null)}
+                                                            >Hủy</button>
+                                                            <button
+                                                                type="submit"
+                                                                disabled={dangGui || !noiDungTraLoi.trim()}
+                                                                className="comment-submit-btn small"
+                                                            >Gửi</button>
                                                         </div>
                                                     </form>
                                                 )}
@@ -292,8 +321,8 @@ function BlogDetail({ id }: { id?: string }) {
                                                                     <div className="comment-header">
                                                                         <span className="comment-author">{tl.ten}</span>
                                                                         <span className="comment-date">
-                                                                            {new Date(tl.ngay).toLocaleDateString("vi-VN")}
-                                                                        </span>
+                                                                {new Date(tl.ngay).toLocaleDateString("vi-VN")}
+                                                            </span>
                                                                     </div>
                                                                     <p className="comment-content">{tl.noiDung}</p>
                                                                 </div>

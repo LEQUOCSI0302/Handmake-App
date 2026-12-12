@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getPosts } from "../../services/postService.ts";
-import type { Post } from "../../types/post.ts";
+import { getPosts } from "../../services/postService";
+import type { Post } from "../../types/post";
 import "../css/BlogPage.css";
 
 export default function BlogPage() {
