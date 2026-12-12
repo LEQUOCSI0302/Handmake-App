@@ -7,6 +7,9 @@ import {useAppSelector} from "../store/hooks";
 export default function Header() {
     const daCuon = useScroll(30);
     const user = useAppSelector((state) => state.auth.user);
+    const soLuongGio = useAppSelector((state) =>
+        state.cart.items.reduce((tong, item) => tong + item.quantity, 0)
+    );
     return (
         <header className={`header${daCuon ? " header-scrolled" : ""}`}>
             <div className="header-container">
@@ -44,11 +47,14 @@ export default function Header() {
                             aria-hidden="true"
                         />
                     </Link>
-                    <Link to="/gio-hang" aria-label="Giỏ hàng">
+                    <Link to="/gio-hang" aria-label="Giỏ hàng" className="header-cart">
                         <i
                             className="fa-solid fa-cart-shopping"
                             aria-hidden="true"
                         />
+                        {soLuongGio > 0 && (
+                            <span className="cart-badge">{soLuongGio}</span>
+                        )}
                     </Link>
 
                     <Link to={user ? "/ho-so" : "/tai-khoan"} aria-label="Tài khoản">

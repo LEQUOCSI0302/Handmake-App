@@ -100,6 +100,15 @@ export default function CheckoutPage() {
                 throw new Error("Chưa nhận được xác nhận lưu đơn. Vui lòng thử lại.");
             }
             if (payment === "vnpay") localStorage.removeItem("handmake-vnpay:" + result.orderId);
+            const daMua: number[] = JSON.parse(
+                localStorage.getItem("handmake-purchased") ?? "[]"
+            );
+            lines.forEach((line) => {
+                if (!daMua.includes(line.id)) {
+                    daMua.push(line.id);
+                }
+            });
+            localStorage.setItem("handmake-purchased", JSON.stringify(daMua));
             dispatch(consumeOrder(lines));
             navigate("/thanh-toan", { replace: true, state: { confirmedOrder: result, owner: userId ?? "guest" } });
         } catch (err) {
