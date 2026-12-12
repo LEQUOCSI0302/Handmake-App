@@ -9,10 +9,10 @@ export default function Footer() {
                 <section className="footer-contact">
                     <h2 className="footer-title">Thông tin liên hệ</h2>
 
-                    <p>Địa chỉ: </p>
-                    <p>Email: </p>
-                    <p>Hotline: </p>
-                    <p>Website: </p>
+                    <p>Địa chỉ: Handmake shop</p>
+                    <p>Email: handmakedogo0@gmail.com</p>
+                    <p>Hotline: 0123456789</p>
+                    <p>Website: handmakedogo@gmail.com</p>
 
                     <h3 className="footer-payment-title">
                         Phương thức thanh toán
