@@ -5,7 +5,6 @@ import { useAppDispatch,useAppSelector } from "../store/hooks";
 import { addToCart } from "../store/cartSlice";
 import { formatPrice } from "../utils/formatPrice";
 import "./css/productCard.css";
-import {useSelector} from "react-redux";
 import {toggleFavorite} from "../store/wishlistSlice.ts";
 
 const NO_IMAGE = "https://placehold.co/400x400/e7decf/81614a?text=Handmake";
