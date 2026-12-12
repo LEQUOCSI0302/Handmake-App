@@ -3,7 +3,7 @@ services:
     name: handmake-dinhviet
     runtime: node
     plan: free
-    branch: DinhViet
+    branch: deploy-handmake-render
     buildCommand: npm ci --include=dev && npm run build:render
     startCommand: npm start
     healthCheckPath: /healthz
