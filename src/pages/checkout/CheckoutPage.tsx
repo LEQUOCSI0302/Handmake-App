@@ -1,3 +1,6 @@
+import { useVouchers } from "../../hooks/useVouchers";
+import { checkVoucher } from "../../utils/voucher";
+import VoucherBox from "./VoucherBox";
 import { checkoutApi, orderHistoryToken } from "../../services/checkoutService";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,12 +28,22 @@ export default function CheckoutPage() {
     const userId = useAppSelector(state => state.auth.user?.id);
     const navigate = useNavigate();
     const lines = cart.map(item => ({ id: item.product.id, quantity: item.quantity }));
-    const total = useAppSelector(selectCartTotal);
+    const subtotal = useAppSelector(selectCartTotal);
+    const voucherApi = useVouchers();
+    const [voucherCode, setVoucherCode] = useState("");
+    const voucherItems = cart.map(({ product, quantity }) => ({
+        category: product.category,
+        subtotal: product.price * quantity
+    }));
+    const { discount, error: voucherError } = voucherCode
+        ? checkVoucher(voucherCode, voucherApi.vouchers, voucherItems)
+        : { discount: 0, error: "" };
+    const total = subtotal - discount;
     const method = config.paymentMethods.find(option => option.id === payment);
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (lock.current || !cart.length) return;
+        if (lock.current || !cart.length || voucherError) return;
         setAttempted(true);
         const invalid = Object.keys(validateShipping(draft))[0];
         if (invalid) {
@@ -50,6 +63,7 @@ export default function CheckoutPage() {
                 shipping,
                 payment,
                 taxCode: String(fields.get("taxCode") ?? "").trim(),
+                voucherCode,
                 expectedTotal: total
             };
             const signature = JSON.stringify([token, payload]);
@@ -142,11 +156,19 @@ export default function CheckoutPage() {
                                 </li>
                             ))}
                         </ul>
+                        <VoucherBox
+                            {...voucherApi}
+                            code={voucherCode}
+                            onChange={setVoucherCode}
+                            items={voucherItems}
+                            disabled={busy}
+                            discount={discount}
+                        />
                         <div className="checkout-total">
                             <strong>Tổng thanh toán</strong>
                             <strong>{formatPrice(total)}</strong>
                         </div>
-                        <button className="checkout-primary" disabled={busy} type="submit">{busy ? "Đang xử lý…" : "Xác nhận thanh toán"}</button>
+                        <button className="checkout-primary" disabled={busy || Boolean(voucherError)} type="submit">{busy ? "Đang xử lý…" : "Xác nhận thanh toán"}</button>
                     </section>
                 </form>
             )}

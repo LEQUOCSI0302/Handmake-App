@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
+import { useBlogPosts } from "../../hooks/useBlogPosts";
 import { Link } from "react-router-dom";
-import type { Post } from "../../types/post.ts";
-import { getPosts } from "../../services/postService.ts";
 import SectionTitle from "./SectionTitle.tsx";
 import "../css/home.css";
 import "../css/blogSection.css";
@@ -9,16 +7,7 @@ import "../css/blogSection.css";
 const NO_IMAGE = "https://placehold.co/600x400/e7decf/81614a?text=Handmake";
 
 export default function BlogSection() {
-    const [posts, setPosts] = useState<Post[]>([]);
-    const [dangTai, setDangTai] = useState(true);
-    const [loi, setLoi] = useState("");
-
-    useEffect(() => {
-        getPosts()
-            .then((data) => setPosts(data.slice(0, 4)))
-            .catch(() => setLoi("Không tải được bài viết. Bạn kiểm tra Mockoon đã chạy chưa nhé."))
-            .finally(() => setDangTai(false));
-    }, []);
+    const { posts, dangTai, loi } = useBlogPosts();
 
     return (
         <section className="home-section">
@@ -32,7 +21,7 @@ export default function BlogSection() {
                 {loi && <p className="home-message home-message-error">{loi}</p>}
 
                 <div className="blog-list">
-                    {posts.map((post) => {
+                    {posts.slice(0, 4).map((post) => {
                         const ngay = new Date(post.date);
                         const day = String(ngay.getDate()).padStart(2, "0");
                         const month = ngay.getMonth() + 1;

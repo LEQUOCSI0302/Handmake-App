@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { getPostById } from "../../services/postService";
+import { useBlogPosts } from "../../hooks/useBlogPosts";
 import {
     getCommentsByPostId,
     createComment,
@@ -8,7 +8,6 @@ import {
     type BinhLuan,
     type TraLoi
 } from "../../services/commentService";
-import type { Post } from "../../types/post";
 import "../css/BlogDetailPage.css";
 
 export default function BlogDetailPage() {
@@ -22,9 +21,10 @@ function BlogDetail({ id }: { id?: string }) {
     const [thongBao, setThongBao] = useState("");
     const [loiBinhLuan, setLoiBinhLuan] = useState("");
     const [loiTaiBinhLuan, setLoiTaiBinhLuan] = useState(false);
-    const [baiViet, setBaiViet] = useState<Post | null>(null);
-    const [dangTai, setDangTai] = useState(true);
-    const [loi, setLoi] = useState("");
+    const { posts, dangTai, loi: loiKetNoi } = useBlogPosts();
+    const baiViet = posts.find(post => String(post.id) === id);
+    const loi = loiKetNoi || (!dangTai && !baiViet ? "Không tìm thấy bài viết này." : "");
+    const postId = baiViet ? String(baiViet.id) : undefined;
 
     const [danhSachBinhLuan, setDanhSachBinhLuan] = useState<BinhLuan[]>([]);
     const [tenNguoiBinhLuan, setTenNguoiBinhLuan] = useState("");
@@ -33,47 +33,23 @@ function BlogDetail({ id }: { id?: string }) {
     const [noiDungTraLoi, setNoiDungTraLoi] = useState("");
 
     useEffect(() => {
-        let conHoatDong = true;
+        setDanhSachBinhLuan([]);
+        setLoiTaiBinhLuan(false);
+        if (!postId) return;
 
-        async function taiDuLieu() {
-            if (!id) return;
-
-            try {
-                setDangTai(true);
-                const [duLieuBaiViet, duLieuBinhLuan] = await Promise.all([
-                    getPostById(id),
-                    getCommentsByPostId(id).catch(() => {
-                        if (conHoatDong) setLoiTaiBinhLuan(true);
-                        return [];
-                    })
-                ]);
-
-                if (conHoatDong) {
-                    if (duLieuBaiViet) {
-                        setBaiViet(duLieuBaiViet);
-                        setDanhSachBinhLuan(duLieuBinhLuan);
-                        setLoi("");
-                    } else {
-                        setLoi("Không tìm thấy bài viết này.");
-                    }
-                }
-            } catch (err) {
-                if (conHoatDong) {
-                    setLoi("Lỗi khi tải bài viết. Vui lòng thử lại sau.");
-                }
-            } finally {
-                if (conHoatDong) {
-                    setDangTai(false);
-                }
-            }
-        }
-
-        taiDuLieu();
+        let active = true;
+        getCommentsByPostId(postId)
+            .then(rows => {
+                if (active) setDanhSachBinhLuan(rows);
+            })
+            .catch(() => {
+                if (active) setLoiTaiBinhLuan(true);
+            });
 
         return () => {
-            conHoatDong = false;
+            active = false;
         };
-    }, [id]);
+    }, [postId]);
 
     const xuLyGuiBinhLuan = async (e: React.FormEvent) => {
         e.preventDefault();

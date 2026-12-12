@@ -1,45 +1,9 @@
-import { useEffect, useState } from "react";
+import { useBlogPosts } from "../../hooks/useBlogPosts";
 import { Link } from "react-router-dom";
-import { getPosts } from "../../services/postService";
-import type { Post } from "../../types/post";
 import "../css/BlogPage.css";
 
 export default function BlogPage() {
-    const [baiViet, setBaiViet] = useState<Post[]>([]);
-    const [dangTai, setDangTai] = useState(true);
-    const [loi, setLoi] = useState("");
-
-    useEffect(() => {
-        let conHoatDong = true;
-
-        async function taiBaiViet() {
-            try {
-                const duLieu = await getPosts();
-
-                if (!Array.isArray(duLieu)) {
-                    throw new Error("Dữ liệu bài viết phải là một mảng.");
-                }
-
-                if (conHoatDong) {
-                    setBaiViet(duLieu);
-                }
-            } catch {
-                if (conHoatDong) {
-                    setLoi("Không tải được bài viết. Vui lòng thử lại sau.");
-                }
-            } finally {
-                if (conHoatDong) {
-                    setDangTai(false);
-                }
-            }
-        }
-
-        taiBaiViet();
-
-        return () => {
-            conHoatDong = false;
-        };
-    }, []);
+    const { posts: baiViet, dangTai, loi } = useBlogPosts();
 
     return (
         <main className="blog-page">

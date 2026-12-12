@@ -123,5 +123,69 @@
         "subtotal": 450000
       }
     ]
+  },
+  {
+    "owner": "eca36f088b256485eff983f31d05655103cb2677980b93656de37b98721105c6",
+    "requestId": "47f0d903907d1b00f6ef6d33ae20125e",
+    "fingerprint": "e1c4e56c042da67614e9ecef3c7f34745adf7ef317941e96318919aa47679247",
+    "receipt": {
+      "voucherCode": "HANDMAKE10",
+      "discount": 45000,
+      "orderId": "4788b1496f1544daa4950ad821c5c9f5",
+      "status": "pending_processing",
+      "createdAt": "2026-12-12T07:12:54.349Z",
+      "total": 405000
+    },
+    "shipping": {
+      "name": "admin",
+      "phone": "0365008251",
+      "email": "dinhviet@gmail.com",
+      "address": "ưqewqe",
+      "note": ""
+    },
+    "taxCode": "",
+    "payment": "cash",
+    "items": [
+      {
+        "id": 11,
+        "name": "Tượng Gấu Gỗ Ba Tông Màu",
+        "category": "Tượng động vật gỗ",
+        "quantity": 1,
+        "price": 450000,
+        "subtotal": 450000
+      }
+    ]
+  },
+  {
+    "owner": "eca36f088b256485eff983f31d05655103cb2677980b93656de37b98721105c6",
+    "requestId": "ba3a701f56c3c3984f6b48e958f2a450",
+    "fingerprint": "41f9f724e54fc23a07b131b2cfd2897c6b1201c6e24ef3f46e675229ed0afadf",
+    "receipt": {
+      "voucherCode": "THIA15",
+      "discount": 28500,
+      "orderId": "9bb590fa17cd455f9b17ab75d890a913",
+      "status": "pending_processing",
+      "createdAt": "2026-12-12T07:24:24.016Z",
+      "total": 161500
+    },
+    "shipping": {
+      "name": "admin",
+      "phone": "0365008251",
+      "email": "dinhviet@gmail.com",
+      "address": "ưqewqe",
+      "note": ""
+    },
+    "taxCode": "",
+    "payment": "cash",
+    "items": [
+      {
+        "id": 2,
+        "name": "Muỗng Gỗ Cán Cành Cây",
+        "category": "Thìa muỗng gỗ",
+        "quantity": 1,
+        "price": 190000,
+        "subtotal": 190000
+      }
+    ]
   }
 ]

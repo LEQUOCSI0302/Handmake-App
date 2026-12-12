@@ -255,6 +255,42 @@
       "responseMode": null,
       "streamingMode": null,
       "streamingInterval": 0
+    },
+    {
+      "uuid": "052ad50b-05de-4dfb-9774-3818caf7cb1e",
+      "type": "http",
+      "documentation": "Mã giảm giá",
+      "method": "get",
+      "endpoint": "vouchers",
+      "responses": [
+        {
+          "uuid": "115e843b-f6cb-4312-8460-6e4e6260f09c",
+          "body": "",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "bodyType": "FILE",
+          "filePath": "./vouchers.json",
+          "databucketID": "",
+          "sendFileAsBody": true,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
     }
   ],
   "rootChildren": [
@@ -289,6 +325,10 @@
     {
       "type": "route",
       "uuid": "fe07ea8d-b24a-4f1d-b4a5-2698035f2bae"
+    },
+    {
+      "type": "route",
+      "uuid": "052ad50b-05de-4dfb-9774-3818caf7cb1e"
     }
   ],
   "proxyMode": false,

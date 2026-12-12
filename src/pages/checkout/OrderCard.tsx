@@ -51,6 +51,9 @@ export default function OrderCard({ order, number }: { order: CheckoutOrder; num
                 <span>{formatPrice(item.subtotal)}</span>
             </li>)}
         </ul>
+        {order.voucherCode && order.discount && (
+            <p>Giảm giá ({order.voucherCode}) −{formatPrice(order.discount)}</p>
+        )}
         <div className="checkout-total">
             <strong>Tổng tiền</strong>
             <strong>{formatPrice(order.total)}</strong>

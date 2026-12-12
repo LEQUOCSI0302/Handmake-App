@@ -36,6 +36,8 @@ export interface OrderItem {
 
 // Thông tin đơn hàng
 export interface CheckoutOrder {
+    voucherCode?: string;
+    discount?: number;
     orderId: string;
     createdAt: string;
     status: string;
