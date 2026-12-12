@@ -1,11 +1,10 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate,useLocation } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { loginSuccess, logout } from "../store/authSlice";
 import { login } from "../services/authService";
 import "./css/LoginPage.css";
-
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const SPECIAL_CHAR_REGEX = /[!@#$%^&*(),.?":{}|<>_\-+=]/;
@@ -13,7 +12,7 @@ const SPECIAL_CHAR_REGEX = /[!@#$%^&*(),.?":{}|<>_\-+=]/;
 export default function LoginPage() {
     const dispatch = useAppDispatch();
     const navigate = useNavigate();
-
+    const location = useLocation();
     const user = useAppSelector((state) => state.auth.user);
 
     const [email, setEmail] = useState("");
@@ -65,7 +64,8 @@ export default function LoginPage() {
         try {
             const nguoiDung = await login(email, password);
             dispatch(loginSuccess(nguoiDung));
-            navigate("/");
+            const from = (location.state as { from?: string } | null)?.from;
+            navigate(from ?? "/");
         } catch (error) {
             setLoiChung(error instanceof Error ? error.message : "Đăng nhập thất bại.");
         } finally {
