@@ -7,6 +7,6 @@
     { "source": "/comments", "destination": "/mock/comments.json" },
     { "source": "/policies", "destination": "/mock/policies.json" },
     { "source": "/vouchers", "destination": "/mock/vouchers.json" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
