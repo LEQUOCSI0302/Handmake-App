@@ -122,3 +122,8 @@
 .cart-continue-btn:hover {
     background: var(--cream);
 }
+.cart-stock-note {
+    margin: 6px 0 0;
+    color: var(--red);
+    font-size: 13px;
+}
