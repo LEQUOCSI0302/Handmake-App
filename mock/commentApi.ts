@@ -61,12 +61,16 @@ export function commentApi(directory: string) {
       }
       const comments = readComments()
       if (data.parentId !== undefined && !comments.some(c =>
-        !c.parentId && String(c.id) === data.parentId && String(c.postId) === data.postId)) {
+          !c.parentId && String(c.id) === data.parentId && String(c.postId) === data.postId)) {
         return send(res, 404, { message: 'Không tìm thấy bình luận cần trả lời.' })
       }
       const row: Comment = {
-        id: randomUUID(), postId: data.postId, ten: typeof data.ten === 'string' && data.ten.trim() || 'Khách',
-        noiDung: data.noiDung.trim(), ngay: new Date().toISOString(), traLoi: []
+        id: randomUUID(),
+        postId: data.postId,
+        ten: typeof data.ten === 'string' && data.ten.trim() || 'Khách',
+        noiDung: data.noiDung.trim(),
+        ngay: new Date().toISOString(),
+        traLoi: []
       }
       if (data.parentId) row.parentId = data.parentId
       comments.push(row)

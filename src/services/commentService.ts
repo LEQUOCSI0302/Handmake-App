@@ -1,3 +1,5 @@
+import { blogRequest } from "./blogApi";
+
 export interface TraLoi {
     id: string;
     ten: string;
@@ -14,8 +16,6 @@ export interface BinhLuan {
     traLoi: TraLoi[];
 }
 
-const API_URL = `${import.meta.env.VITE_BLOG_API_BASE_URL ?? "/api"}/comments`;
-
 type CommentRow = BinhLuan & { parentId?: string };
 
 function thoiGian(ngay: unknown): number {
@@ -24,7 +24,7 @@ function thoiGian(ngay: unknown): number {
 }
 
 export async function getCommentsByPostId(postId: string): Promise<BinhLuan[]> {
-    const response = await fetch(API_URL);
+    const response = await blogRequest("/comments");
     if (!response.ok) throw new Error("Không tải được bình luận.");
     const rows: CommentRow[] = await response.json();
     const comments = new Map<string, BinhLuan>();
@@ -33,13 +33,13 @@ export async function getCommentsByPostId(postId: string): Promise<BinhLuan[]> {
         if (!row.parentId) comments.set(String(row.id), { ...row, traLoi: [...(row.traLoi ?? [])] });
     }
     for (const row of matching) {
-        if (row.parentId) comments.get(row.parentId)?.traLoi.push(row);
+        if (row.parentId) comments.get(String(row.parentId))?.traLoi.push(row);
     }
     return Array.from(comments.values()).sort((a, b) => thoiGian(b.ngay) - thoiGian(a.ngay));
 }
 
 async function saveComment(row: Omit<CommentRow, "id">): Promise<CommentRow> {
-    const response = await fetch(API_URL, {
+    const response = await blogRequest("/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(row)

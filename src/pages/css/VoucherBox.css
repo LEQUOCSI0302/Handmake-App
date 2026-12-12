@@ -1,0 +1,86 @@
+.checkout .voucher-box {
+    margin: 18px 0;
+    font-size: 15px;
+}
+
+.checkout .voucher-box legend {
+    margin-bottom: 10px;
+    font-size: 17px;
+}
+
+.voucher-entry {
+    display: flex;
+    gap: 8px;
+}
+
+.voucher-entry input,
+.voucher-entry button,
+.voucher-option {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #bcafa2;
+    border-radius: 7px;
+    background: #fffdfa;
+    color: #372e28;
+    font: inherit;
+}
+
+.voucher-entry input {
+    min-width: 0;
+    flex: 1;
+    font-size: 16px;
+}
+
+.voucher-entry button {
+    border-color: #71513e;
+    background: #71513e;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.voucher-entry button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+.voucher-box summary {
+    margin: 12px 0;
+    color: #62422c;
+    cursor: pointer;
+}
+
+.voucher-option {
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    margin-bottom: 8px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.voucher-option:hover {
+    border-color: #71513e;
+    background: #faf5ed;
+}
+
+.voucher-option span:last-child {
+    font-size: 13px;
+    color: #685950;
+}
+
+.voucher-line {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.voucher-saving,
+#voucher-message {
+    color: #28573b;
+}
+
+#voucher-message p {
+    margin: 10px 0;
+}

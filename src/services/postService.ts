@@ -1,7 +1,8 @@
+import { blogRequest } from "./blogApi";
 import type { Post } from "../types/post";
 
 export async function getPosts(): Promise<Post[]> {
-    const response = await fetch(`${import.meta.env.VITE_BLOG_API_BASE_URL ?? "/api"}/posts`);
+    const response = await blogRequest("/posts");
     if (!response.ok) throw new Error(`Không tải được bài viết (HTTP ${response.status}).`);
     const data: Post[] = await response.json();
 
