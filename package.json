@@ -9,7 +9,9 @@
     "checkout:start": "node scripts/start-checkout.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:render": "tsc -b && vite build --mode render",
+    "start": "node scripts/render.ts"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.13.0",

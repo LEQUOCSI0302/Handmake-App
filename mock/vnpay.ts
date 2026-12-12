@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 export function loadPaymentEnv(root: string) {
+  if (process.env.RENDER === 'true' || process.env.HANDMAKE_HOSTED === '1') return
   for (const name of ['.env', '.env.local']) {
     const file = resolve(root, name)
     if (!existsSync(file)) continue
