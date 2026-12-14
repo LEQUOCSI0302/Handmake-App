@@ -1,5 +1,5 @@
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route,useLocation } from "react-router-dom";
 
 import OrdersPage from "./pages/checkout/OrdersPage";
 import CheckoutPage from "./pages/checkout/CheckoutPage";
@@ -20,9 +20,20 @@ import NotFoundPage from "./pages/NotFoundPage";
 import CartPage from "./pages/cart/CartPage.tsx";
 import WishlistPage from "./pages/whistlist/WishlistPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
+import { useEffect } from "react";
+function ScrollToTop() {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        window.scrollTo({ top: 0 });
+    }, [pathname]);
+
+    return null;
+}
 function App() {
     return (
         <div className="app">
+            <ScrollToTop />
             <Header />
 
             <Routes>

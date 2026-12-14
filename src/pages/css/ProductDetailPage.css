@@ -313,3 +313,15 @@
     border-color: var(--red);
     color: #fff;
 }
+.product-detail-stock-note {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    background: var(--red-light);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}

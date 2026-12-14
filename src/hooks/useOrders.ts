@@ -39,7 +39,17 @@ function syncCart(
         if (row.status === "pending_payment") {
             if (startedHere || row.orderId === returnedId) waiting = true;
         } else if (startedHere) {
-            if (row.status === "processed") dispatch(consumeOrder(row.items));
+            if (row.status === "processed") {
+                dispatch(consumeOrder(row.items));
+
+                const purchased = JSON.parse(localStorage.getItem("handmake-purchased") ?? "[]");
+                row.items.forEach((item) => {
+                    if (!purchased.includes(item.id)) {
+                        purchased.push(item.id);
+                    }
+                });
+                localStorage.setItem("handmake-purchased", JSON.stringify(purchased));
+            }
             localStorage.removeItem(key);
             if (row.orderId === latestId) sessionStorage.removeItem("handmake-vnpay-latest");
         }
