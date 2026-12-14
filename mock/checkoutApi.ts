@@ -298,6 +298,19 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
         return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     }
 
+    function truTonKho(items: OrderItem[]) {
+        const productsFile = join(mockDir, 'products.json')
+        const products = JSON.parse(readFileSync(productsFile, 'utf8'))
+        for (const item of items) {
+            const product = products.find((row: Product) => row.id === item.id)
+            if (product) {
+                product.stock = Math.max(0, product.stock - item.quantity)
+            }
+        }
+        const temporary = join(mockDir, 'products-' + randomUUID() + '.tmp')
+        writeFileSync(temporary, JSON.stringify(products, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+        renameSync(temporary, productsFile)
+    }
     function publicReceipt(order: SavedOrder, ip: string) {
         const summary = orderSummary(order)
         if (!config || order.payment !== 'vnpay' || summary.status !== 'pending_payment') return summary
@@ -357,6 +370,7 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
             const existing = rows.find(sameRequest)
             if (existing) return replay(existing)
             rows.push(order)
+            if (payment !== 'vnpay') truTonKho(items)
             save()
             return sendJson(res, 201, publicReceipt(order, ip))
         })
@@ -397,6 +411,7 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
             order.receipt.status = paymentStatus(response, status)
             order.confirmationSource = fromBrowser ? 'sandbox_return' : 'ipn'
             order.transactionNo = query.get('vnp_TransactionNo') ?? undefined
+            if (order.receipt.status === 'processed') truTonKho(order.items)
             save()
             return reply('00', 'Confirm Success')
         })
@@ -428,6 +443,7 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
                 current.confirmationSource = 'querydr'
                 current.transactionNo = transactionNo
                 current.receipt.status = 'processed'
+                truTonKho(current.items)
                 save()
             }
             return sendJson(res, 200, current.receipt)

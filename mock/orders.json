@@ -377,5 +377,37 @@
         "subtotal": 190000
       }
     ]
+  },
+  {
+    "owner": "a1d419108b1b9efdf086b9ca0221eb3980a785973d3137fb7cf5aa712b4505b4",
+    "requestId": "6027ea6e9ccd8a662823714727a8ae32",
+    "fingerprint": "f09b4b2e7b34c413468ab5ea692dea361fd6de201f528a03e87593a9ba096600",
+    "receipt": {
+      "voucherCode": "HANDMAKE10",
+      "discount": 100000,
+      "orderId": "ffb6059db6ec46bf9fed2143cc8e61fa",
+      "status": "pending_processing",
+      "createdAt": "2026-12-14T22:42:35.169Z",
+      "total": 3320000
+    },
+    "shipping": {
+      "name": "ds",
+      "phone": "0353586372",
+      "email": "kinzi@gmail.com",
+      "address": "ds",
+      "note": ""
+    },
+    "taxCode": "",
+    "payment": "cash",
+    "items": [
+      {
+        "id": 2,
+        "name": "Muỗng Gỗ Cán Cành Cây",
+        "category": "Thìa muỗng gỗ",
+        "quantity": 18,
+        "price": 190000,
+        "subtotal": 3420000
+      }
+    ]
   }
 ]

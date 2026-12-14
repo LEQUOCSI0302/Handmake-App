@@ -34,3 +34,45 @@
     height: 400px;
     margin: 24px auto;
 }
+.contact-error {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    background: var(--red-light);
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 600;
+}
+.contact-success {
+    max-width: 640px;
+    margin: 48px auto;
+    padding: 40px 32px;
+    border: 1px solid var(--latte);
+    border-radius: 12px;
+    background: var(--cream);
+    text-align: center;
+}
+
+.contact-success p {
+    margin: 0 0 24px;
+    color: var(--text-dark);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.contact-success button {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    background: var(--toffee);
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.contact-success button:hover {
+    background: var(--cocoa);
+}
