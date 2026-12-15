@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "owner": "eca36f088b256485eff983f31d05655103cb2677980b93656de37b98721105c6",
+    "requestId": "317834e2702fe008194c7d369b71b27a",
+    "fingerprint": "76c759a78a94fc54e93412826db1dae2afe22fa5e72783e89f954d889f4ed2c3",
+    "receipt": {
+      "orderId": "430e17f8991f46f49da8de1df4f3ceb1",
+      "status": "processed",
+      "createdAt": "2026-12-15T12:10:57.988Z",
+      "total": 180000
+    },
+    "shipping": {
+      "name": "admin",
+      "phone": "0365008251",
+      "email": "dinhviet@gmail.com",
+      "address": "ưqewqe",
+      "note": ""
+    },
+    "taxCode": "",
+    "payment": "vnpay",
+    "items": [
+      {
+        "id": 1,
+        "name": "Dây Treo Hình Mèo Nâu",
+        "category": "Phụ kiện gỗ",
+        "quantity": 1,
+        "price": 180000,
+        "subtotal": 180000
+      }
+    ],
+    "confirmationSource": "sandbox_return",
+    "transactionNo": "15770782"
+  }
+]

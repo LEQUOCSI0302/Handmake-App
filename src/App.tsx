@@ -12,6 +12,7 @@ import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ProductListPage from "./pages/ProductListPage";
 import PolicyPage from "./pages/PolicyPage";
+import ShippingPaymentPage from "./pages/ShippingPaymentPage";
 import ContactPage from "./pages/contact/ContactPage.tsx";
 import BlogPage from "./pages/Blog/BlogPage.tsx";
 import ProductDetailPage from "./pages/product/ProductDetailPage.tsx";
@@ -46,6 +47,7 @@ function App() {
                 <Route path="/san-pham/:id" element={<ProductDetailPage />} />
                 <Route path="/lien-he" element={<ContactPage />} />
                 <Route path="/chinh-sach" element={<PolicyPage />} />
+                <Route path="/van-chuyen-thanh-toan" element={<ShippingPaymentPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:id" element={<BlogDetailPage/>} />
                 <Route path="/chinh-sach/:policyId" element={<PolicyPage/>} />

@@ -1,7 +1,6 @@
 import { parseEnv } from 'node:util'
 import { fetchVouchers, checkVoucher } from '../src/utils/voucher.ts'
 import { LookupError, queryPayment, sandboxConfig, paymentUrl, verifiedNotification } from './vnpay.ts'
-import testCards from './test-cards.json' with { type: 'json' }
 import form from './checkout-form.json' with { type: 'json' }
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -121,17 +120,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-function matchesTestCard(card: unknown): boolean {
-    if (!isRecord(card)) return false
-    function label(value: unknown) {
-        return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toUpperCase() : ''
-    }
-    const number = typeof card.cardNumber === 'string' ? card.cardNumber.replace(/[ -]/g, '') : ''
-    return testCards.some(sample =>
-        label(card.bank) === label(sample.bank) && label(card.cardholder) === label(sample.cardholder) &&
-    number === sample.cardNumber && label(card.expiry) === sample.expiry)
-}
-
 function validateShipping(value: unknown) {
     const input = isRecord(value) ? value : {}
     const shipping: Record<string, string> = {}
@@ -156,9 +144,6 @@ function validatePayment(data: Record<string, unknown>) {
     const payment = data.payment
     if (typeof payment !== 'string' || !form.paymentMethods.some(method => method.id === payment)) {
         throw new RequestError('Phương thức thanh toán chưa hợp lệ.')
-    }
-    if (payment === 'transfer' && !matchesTestCard(data.card)) {
-        throw new RequestError('Thẻ không hợp lệ.')
     }
     return payment
 }
@@ -338,7 +323,8 @@ export function checkoutApi(mockDir: string, orderDir = join(homedir(), '.handma
             throw new RequestError('Thiếu mã yêu cầu đặt hàng.')
         }
 
-        const taxCode = payment === 'transfer' && typeof data.taxCode === 'string' ? data.taxCode.trim() : ''
+        // Giữ cấu trúc mã đối chiếu cho các yêu cầu đặt hàng cũ.
+        const taxCode = ''
         const contents = JSON.stringify([lines, shipping, payment, taxCode, data.expectedTotal, ...(voucherCode ? [voucherCode] : [])])
         const fingerprint = createHash('sha256').update(contents).digest('hex')
         const ip = req.socket.remoteAddress ?? '127.0.0.1'

@@ -1,0 +1,85 @@
+.shipping-guide {
+    background: #faf7f1;
+    color: var(--text-dark);
+    padding: clamp(24px, 4vw, 56px) 18px;
+    line-height: 1.6;
+}
+
+.shipping-inner {
+    max-width: 1120px;
+    margin-inline: auto;
+}
+
+.shipping-guide nav {
+    color: var(--toffee);
+    font-size: 14px;
+    word-spacing: 3px;
+}
+
+.shipping-guide a {
+    color: #704b31;
+    text-underline-offset: 3px;
+    word-spacing: normal;
+}
+
+.shipping-guide a:hover {
+    color: var(--text-dark);
+}
+
+.shipping-guide h1 {
+    margin: 12px 0 28px;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.2;
+}
+
+.shipping-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.shipping-guide section {
+    border: 1px solid var(--cream);
+    border-radius: 14px;
+    padding: clamp(18px, 3vw, 32px);
+    background: var(--white);
+}
+
+.shipping-guide h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(20px, 2vw, 24px);
+    line-height: 1.3;
+}
+
+.shipping-columns h2 {
+    border-bottom: 1px solid var(--cream);
+    padding-bottom: 18px;
+}
+
+.shipping-columns svg {
+    width: 30px;
+    flex: none;
+    fill: none;
+    stroke: var(--cocoa);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+
+.shipping-guide h3 {
+    font-size: 17px;
+    margin-top: 20px;
+}
+
+.shipping-guide p {
+    margin-top: 5px;
+    color: var(--text-light);
+}
+
+@media (max-width: 780px) {
+    .shipping-columns {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}

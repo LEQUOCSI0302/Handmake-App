@@ -3,11 +3,8 @@ import type { CheckoutOrder } from "../../types/checkout";
 import { useAppSelector } from "../../store/hooks";
 import { formatPrice } from "../../utils/formatPrice";
 
-const methods: Record<string, string> = {
-    cash: "Tiền mặt khi nhận hàng",
-    transfer: "Chuyển khoản ngân hàng",
-    vnpay: "VNPAY Sandbox"
-};
+import { paymentMethods } from "../../../mock/checkout-form.json";
+
 const statuses: Record<string, string> = {
     pending_payment: "Chờ thanh toán",
     pending_processing: "Đã nhận đơn",
@@ -23,6 +20,7 @@ export default function OrderCard({ order, number }: { order: CheckoutOrder; num
     const [expanded, setExpanded] = useState(false);
     const tenNguoiGui = useAppSelector((state) => state.auth.user?.name);
     const trackingId = "tracking-" + order.orderId;
+    const method = paymentMethods.find(option => option.id === order.payment);
     const paid = order.payment === "vnpay" && order.status === "processed";
     return <article className="checkout-panel checkout-summary order-record">
         <div className="checkout-summary-heading">
@@ -45,7 +43,7 @@ export default function OrderCard({ order, number }: { order: CheckoutOrder; num
             <p><b>Mã đơn</b> {order.orderId}</p>
             {order.payment === "vnpay" && tenNguoiGui && <p><b>Người gửi</b> {tenNguoiGui}</p>}
             {order.receiverName && <p><b>Người nhận</b> {order.receiverName}</p>}
-            <p><b>Thanh toán</b> {methods[order.payment ?? ""] ?? order.payment ?? "Chưa có thông tin"}</p>
+            {method && <p><b>Thanh toán</b> {method.label}</p>}
             <p><b>Tình trạng</b> {statuses[order.status] ?? order.status}</p>
         </div>
         <ul>
