@@ -2,7 +2,7 @@ import "../css/home.css";
 import "../css/benefits.css";
 
 const benefits = [
-    { icon: "fa-solid fa-truck-fast", title: "Miễn phí vận chuyển", content: "Cho đơn hàng từ 300.000₫" },
+    { icon: "fa-solid fa-truck-fast", title: "Miễn phí giao hàng", content: "Áp dụng trên toàn quốc" },
     { icon: "fa-solid fa-rotate-left", title: "Đổi trả trong 7 ngày", content: "Nếu sản phẩm bị lỗi, nứt vỡ" },
     { icon: "fa-solid fa-headset", title: "Hỗ trợ trực tuyến", content: "8:00 – 21:00 tất cả các ngày" },
     { icon: "fa-solid fa-ticket", title: "Voucher mỗi tháng", content: "Ưu đãi riêng cho thành viên" },

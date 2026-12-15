@@ -17,7 +17,7 @@
     "image": "/images/ImagesProducts/2.jpg",
     "price": 190000,
     "rating": 4.9,
-    "stock": 18
+    "stock": 0
   },
   {
     "id": 3,
@@ -97,7 +97,7 @@
     "image": "/images/ImagesProducts/10.jpg",
     "price": 320000,
     "rating": 4.9,
-    "stock": 12
+    "stock": 1
   },
   {
     "id": 11,

@@ -43,6 +43,7 @@ export interface CheckoutOrder {
     status: string;
     payment?: string;
     paymentUrl?: string;
+    receiverName?: string;
     total: number;
     items: OrderItem[];
 }

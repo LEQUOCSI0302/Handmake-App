@@ -7,6 +7,7 @@ import { checkoutApi } from '../mock/checkoutApi.ts'
 import { commentApi } from '../mock/commentApi.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+process.env.HANDMAKE_HOSTED = '1'
 const port = Number(process.env.PORT || 10000)
 const origin = new URL(process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:' + port).origin
 process.env.VNP_RETURN_URL = origin + '/thanh-toan'

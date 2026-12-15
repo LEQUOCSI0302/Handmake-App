@@ -27,15 +27,24 @@ function ProductDetailPage() {
     const [name,setName] = useState("");
     const [star,setStar] = useState(5);
     const [content, setContent] = useState("");
-    const [email, setEmail] = useState("");
     const [notFound, setNotFound]  = useState(false);
     const dispatch = useAppDispatch();
     const [add, setAdd] = useState(false);
+    const [vuotKho, setVuotKho] = useState(false);
+    const quantityInCart = useAppSelector((state) =>
+        state.cart.items.find((item) => item.product.id === productId)?.quantity ?? 0
+    );
     const isFavorite = useAppSelector((state) => state.wishlist.items.some((p) => p.id === product?.id));
-    const daMuaSanPham = useAppSelector((state) => state.auth.user) !== null &&
-        (JSON.parse(localStorage.getItem("handmake-purchased") ?? "[]") as number[]).includes(productId);
+    const currentUser = useAppSelector((state) => state.auth.user);
+    const daMuaSanPham = currentUser !== null &&
+        (JSON.parse(localStorage.getItem("handmake-purchased") ?? "[]") as number[]).includes(productId);;
     function addCart(){
         if(!product){
+            return;
+        }
+        if(quantityInCart + quantity > product.stock){
+            setVuotKho(true);
+            setTimeout(()=> setVuotKho(false),2500);
             return;
         }
         dispatch(addToCartQuantity({ product, quantity }));
@@ -89,7 +98,7 @@ function ProductDetailPage() {
         const newReview: Review ={
             name: name.trim(),
             rating: star,
-            email: email,
+            email: currentUser?.email ?? "",
             content: content.trim(),
             date: new Date().toLocaleDateString("vi-VN")
         };
@@ -161,6 +170,11 @@ function ProductDetailPage() {
                         <i className={isFavorite ? "fa-solid fa-heart" : "fa-regular fa-heart"} aria-hidden="true"></i>
                     </button>
                     <p className = "product-detail-category">Loại hàng: {product.category}</p>
+                    {vuotKho && (
+                        <p className="product-detail-stock-note">
+                            Không thêm được. Trong giỏ đã có {quantityInCart} sản phẩm, kho chỉ còn {product.stock}.
+                        </p>
+                    )}
                 </div>
 
             </section>
@@ -231,7 +245,6 @@ function ProductDetailPage() {
                                 ))}
                             </div>
                             <input placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)}/>
-                            <input placeholder="Email của bạn" value={email} onChange={(e) => setEmail(e.target.value)}/>
                             <textarea placeholder="Nhận xét của bạn về sản phẩm" rows={3} value={content} onChange={(e) => setContent(e.target.value)}/>
                             <button className ="product-detail-review-submit" type="submit">Gửi đánh giá</button>
                         </form>)}
