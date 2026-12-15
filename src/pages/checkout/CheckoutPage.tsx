@@ -46,7 +46,6 @@ export default function CheckoutPage() {
         ? checkVoucher(voucherCode, voucherApi.vouchers, voucherItems)
         : { discount: 0, error: "" };
     const total = subtotal - discount;
-    const method = config.paymentMethods.find(option => option.id === payment);
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -57,7 +56,6 @@ export default function CheckoutPage() {
             document.getElementById("checkout-" + invalid)?.focus();
             return;
         }
-        const fields = new FormData(event.currentTarget);
         lock.current = true;
         setBusy(true);
         setError("");
@@ -69,7 +67,6 @@ export default function CheckoutPage() {
                 items: lines,
                 shipping,
                 payment,
-                taxCode: String(fields.get("taxCode") ?? "").trim(),
                 voucherCode,
                 expectedTotal: total
             };
@@ -79,14 +76,8 @@ export default function CheckoutPage() {
                     byte => byte.toString(16).padStart(2, "0")).join("");
                 pending.current = { signature, requestId };
             }
-            const card = payment === "transfer" ? {
-                bank: fields.get("bank"),
-                cardholder: fields.get("cardholder"),
-                cardNumber: fields.get("cardNumber"),
-                expiry: fields.get("expiry")
-            } : undefined;
             const result = await checkoutApi<CheckoutOrder>("orders", {
-                ...payload, card, requestId: pending.current.requestId
+                ...payload, requestId: pending.current.requestId
             }, token);
             if (payment === "vnpay" && result?.orderId && result.status === "pending_payment" && result.paymentUrl) {
                 localStorage.setItem("handmake-vnpay:" + result.orderId, token);
@@ -152,10 +143,6 @@ export default function CheckoutPage() {
                                     {option.label}
                                 </label>)}
                             </fieldset>
-                            {method?.showCardFields && <fieldset className="checkout-card">
-                                <legend>Thông tin thẻ mẫu</legend>
-                                <CheckoutFields fields={config.cardFields} />
-                            </fieldset>}
                         </fieldset>
                     </section>
                     <section className="checkout-panel checkout-summary">

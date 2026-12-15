@@ -44,58 +44,12 @@
       "showCardFields": false
     },
     {
-      "id": "transfer",
-      "label": "Chuyển khoản ngân hàng",
-      "showCardFields": true
-    },
-    {
       "id": "vnpay",
       "label": "VNPAY Sandbox",
       "showCardFields": false
     }
   ],
-  "cardFields": [
-    {
-      "id": "bank",
-      "label": "Tên ngân hàng",
-      "type": "text",
-      "placeholder": "Tên ngân hàng phát hành thẻ",
-      "autoComplete": "off"
-    },
-    {
-      "id": "cardholder",
-      "label": "Tên chủ thẻ",
-      "type": "text",
-      "placeholder": "NGUYEN VAN A",
-      "autoComplete": "off"
-    },
-    {
-      "id": "cardNumber",
-      "label": "Số thẻ",
-      "type": "text",
-      "placeholder": "0000 0000 0000 0000",
-      "halfWidth": true,
-      "autoComplete": "off",
-      "numericKeyboard": true,
-      "maxLength": 23
-    },
-    {
-      "id": "expiry",
-      "label": "Ngày hết hạn",
-      "type": "text",
-      "placeholder": "MM/YY",
-      "halfWidth": true,
-      "autoComplete": "off",
-      "maxLength": 5
-    },
-    {
-      "id": "taxCode",
-      "label": "Mã số thuế (tùy chọn)",
-      "type": "text",
-      "placeholder": "Nhập mã số thuế",
-      "autoComplete": "off"
-    }
-  ],
+  "cardFields": [],
   "sampleItems": [
     {
       "id": 1,
