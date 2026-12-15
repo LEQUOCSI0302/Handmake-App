@@ -54,6 +54,7 @@ interface SavedOrder {
     transactionNo?: string
     confirmationSource?: string
     payment: string
+    shipping?: Record<string, string>
 }
 
 interface Entry extends SavedOrder {
@@ -220,7 +221,7 @@ async function calculateTotal(mockDir: string, lines: Line[], voucherCode: strin
 }
 
 function orderSummary(order: SavedOrder) {
-    return { ...order.receipt, items: order.items, payment: order.payment }
+    return { ...order.receipt, items: order.items, payment: order.payment, receiverName: order.shipping?.name }
 }
 
 function paymentStatus(response: string, status: string) {
