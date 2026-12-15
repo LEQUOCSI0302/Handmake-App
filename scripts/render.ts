@@ -17,6 +17,8 @@ process.env.VITE_API_BASE_URL = 'http://127.0.0.1:' + port + '/api'
 const data = resolve(process.env.DATA_DIR || join(root, '.runtime'))
 mkdirSync(data, { recursive: true })
 for (const name of ['products.json', 'posts.json', 'comments.json']) {
+    // Chỉ khởi tạo tồn kho lần đầu để không ghi đè số lượng đã bán.
+    if (name === 'products.json' && existsSync(join(data, name))) continue
     copyFileSync(join(root, 'mock', name), join(data, name))
 }
 const checkout = checkoutApi(data, join(data, 'legacy'))
@@ -66,7 +68,10 @@ const server = createServer(async (req, res) => {
             if (path === '/healthz') return json(res, 200, { ok: true })
             if (path === '/api/users') return json(res, 200, [])
             const file = catalog.get(path)
-            if (file) return json(res, 200, JSON.parse(await readFile(join(root, 'mock', file), 'utf8')))
+            if (file) {
+                const source = file === 'products.json' ? join(data, file) : join(root, 'mock', file)
+                return json(res, 200, JSON.parse(await readFile(source, 'utf8')))
+            }
         }
         const missing = () => json(res, 404, { message: 'Không tìm thấy API.' })
         if (path.startsWith('/api/checkout/')) return await checkout(req, res, missing)
